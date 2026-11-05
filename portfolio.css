@@ -1,7 +1,7 @@
 /* Portfolio stylesheet rebuilt from a single source of truth. */
 :root{
  --ink:#191919;--muted:#666;--quiet:#858585;--line:#dededb;--line-dark:#bcbcb6;
- --paper:#fff;--panel:#f7f7f5;--panel-2:#efefec;--accent:#171717;
+ --paper:#fbfbf8;--panel:#f3f5ef;--panel-2:#e9ede6;--accent:#5f735e;
  --gutter:clamp(22px,5vw,76px);--content:1320px;--section-gap:clamp(76px,9vw,132px);
  color-scheme:light;font-family:Inter,Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
  font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased
@@ -273,3 +273,41 @@ footer{display:flex;justify-content:space-between;gap:20px;padding:24px var(--gu
 .terminal-evidence span{color:#aaa;font-size:8px;font-weight:750;letter-spacing:.1em}
 .terminal-evidence strong{font-size:12px;font-weight:600;line-height:1.5}
 .terminal-evidence small{color:#b7b7b2;font-size:10px;line-height:1.6}
+
+
+/* Quiet accent and softer surfaces */
+:root{--paper:#fbfbf8;--panel:#f3f5ef;--panel-2:#e9ede6;--accent:#5f735e}
+body{background:var(--paper)}
+.site-header{background:rgba(251,251,248,.94)}
+.site-header nav a{transition:color .18s,border-color .18s}
+.site-header nav a:hover{color:var(--accent)}
+.hero>.eyebrow,.section-label{color:var(--accent)}
+.scroll-link{border-color:var(--accent)}
+.hero-terminal{box-shadow:12px 14px 0 #edf0e9}
+.terminal-dot:nth-child(2){background:#a9b99c}
+.project-switcher{overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#fff}
+.project-tab{transition:background .18s,color .18s,border-color .18s,transform .18s}
+.project-tab.active{border-bottom-color:var(--accent);background:var(--accent);color:#fff}
+.project-tab.active>span:first-child,.project-tab.active .tab-arrow{color:#e6ede2}
+.project-card{border-radius:12px;box-shadow:0 12px 36px rgba(31,39,31,.045)}
+.project-action{border-radius:4px}
+.project-action-primary,.project-action:hover{border-color:var(--accent);background:var(--accent);color:#fff}
+.project-action-primary:hover{background:#4e624d}
+.terminal-evidence{border-radius:6px;border-color:#536650}
+.detail-side-index,.detail-info-card,.detail-outcome,.detail-problem-content article,.detail-step,.engineering-card,.realtime-flow-grid article,.realtime-improvement-grid article,.realtime-next-grid article,.realtime-metrics>div,.performance-visual-card,.performance-summary article,.performance-card,.performance-note,.performance-table-wrap{border-radius:8px}
+.detail-primary-link{border-color:var(--accent);border-radius:4px;background:var(--accent)}
+.detail-primary-link:hover{background:#4e624d}
+.detail-secondary-link,.detail-resource-links a,.detail-bottom-links a,.performance-footer-actions a,.realtime-footer-actions a{border-radius:4px}
+.detail-outcome{background:#f3f5ef}
+.verification-note,.realtime-callout,.realtime-open-issue{border-left-color:var(--accent)}
+.diagram{border-radius:9px}
+.arch-node,.flow-step{border-radius:5px}
+.sequence{overflow:hidden;border-radius:8px}
+.performance-summary strong,.realtime-metrics strong{color:var(--accent)}
+.metric-bar{background:#5f735e}
+.performance-table-wrap{overflow:hidden}
+.performance-table{min-width:620px}
+.contact-links{overflow:hidden;border-radius:8px;background:#fff}
+footer{background:var(--panel)}
+:focus-visible{outline-color:#5f735e}
+@media(max-width:760px){.project-switcher{border-radius:8px}.project-card{box-shadow:0 8px 24px rgba(31,39,31,.04)}}
