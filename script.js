@@ -1,4 +1,11 @@
 const projects={
+pair:{name:'pAIr',title:'영상을 서버로 보내지 않는 실전 시험 감독과 동시 시작·자동 제출',summary:'AI 활용 역량 진단 플랫폼 pAIr에서 기업이 실전 시험 회차를 열고 결과를 받아 보기까지의 흐름을 맡았습니다. 감독은 응시자 브라우저 안에서 MediaPipe로 분석하고 이상 순간의 이벤트와 웹캠 사진만 서버에 보내며, 시작·종료는 서버 시각만으로 판단합니다.',tags:['Java 21','Spring Boot 3.5','PostgreSQL 17','Flyway','React 19','TypeScript','MediaPipe','Web Worker','AWS S3'],problem:'원격 실전 시험을 감독하려고 영상을 계속 서버로 보내면 전송·저장 비용이 크고 개인정보 부담이 생깁니다. 응시자 PC 시계가 서로 달라도 모두 같은 시각에 시작·종료해야 하고, 종료 순간 아직 풀고 있던 응시도 빠짐없이 채점으로 넘겨야 했습니다.',solution:'얼굴·포즈 분석은 응시자 브라우저에서 MediaPipe로 하고, 시작 3초 동안의 중앙값으로 개인별 기준 자세를 잡아 이상 상태가 일정 시간 이어질 때만 이벤트와 앞 8초·뒤 4초 웹캠 사진을 올립니다. 시작 API는 서버 시각이 시작 시각 이후일 때만 허락하고 행 잠금으로 응시를 한 번만 만들며, 2초 주기 스케줄러가 종료된 회차의 남은 응시를 자동 제출하고 실패하면 재시도합니다.',architecture:`<div class="arch-map pair-arch">
+<div class="arch-lane"><div class="arch-lane-label">CANDIDATE BROWSER</div><div class="arch-node"><b>Browser Events</b><small>탭·창·전체화면 이탈 · 외부 붙여넣기</small></div><div class="arch-link">→</div><div class="arch-node primary"><b>Vision Worker</b><small>MediaPipe 얼굴·포즈 · 메인 폴백</small></div><div class="arch-link">→</div><div class="arch-node primary"><b>Rule Engine</b><small>개인별 보정 · 지속 시간 · 쿨다운</small></div></div>
+<div class="arch-connector"><span>이벤트 + 앞뒤 사진 · 10초 heartbeat (영상 전송 없음)</span><i>↓</i></div>
+<div class="arch-lane"><div class="arch-lane-label">APPLICATION · SPRING BOOT</div><div class="arch-node primary"><b>Entry API</b><small>입장 · 동의 · 서버 시각 기준 시작</small></div><div class="arch-link">→</div><div class="arch-node primary"><b>Proctor Service</b><small>이벤트 저장 → 사진 업로드 분리</small></div><div class="arch-link">→</div><div class="arch-node async"><b>Exam Scheduler</b><small>2초 자동 제출 · 재시도 · 사진 정리</small></div></div>
+<div class="arch-connector"><span>영속화 / 채점 요청</span><i>↓</i></div>
+<div class="arch-lane data-lane"><div class="arch-node database"><b>PostgreSQL</b><small>회차 · 대상자 · 감독 이벤트</small></div><div class="arch-node cache"><b>S3</b><small>비공개 버킷 · 7일 뒤 삭제</small></div><div class="arch-node async"><b>Grading Queue</b><small>다른 팀원 담당 채점으로 전달</small></div><div class="arch-node"><b>Console</b><small>타임라인 · 결과 분석 · CSV</small></div></div>
+<div class="arch-note"><b>설계 경계</b><span>분석은 응시자 PC에서 하고 서버는 판단 결과와 근거 사진만 받습니다. 얼굴로 사람을 식별하지 않고, 부정행위 여부는 자동 탈락 없이 감독관이 사진으로 확정합니다.</span></div></div>`,flow:[{title:'회차·초대',detail:'회차 생성, 대상자 CSV 업로드, 커밋 뒤 비동기 초대 메일',type:'client'},{title:'입장·환경 점검',detail:'토큰 해시로 입장, 웹캠 점검 결과는 실패여도 저장하고 입장',type:'process'},{title:'동시 시작',detail:'서버 시각 ≥ 시작 시각일 때만 허락, 행 잠금으로 응시 1회 생성',type:'database'},{title:'브라우저 안 감독',detail:'Worker에서 얼굴·포즈 분석, 규칙 엔진이 이상 상태 판정',type:'cache'},{title:'이벤트·사진 전송',detail:'이벤트 저장 커밋 뒤 사진 업로드, clientId로 중복 방지',type:'async'},{title:'자동 제출',detail:'2초 주기로 종료 회차의 남은 응시를 채점 큐로 넘기고 실패 시 재시도',type:'process'},{title:'결과 분석',detail:'순위·분포·상위/하위 비교·감독 이벤트 요약·CSV',type:'client'}],sequence:['응시자 → Entry API : 시작 요청','Entry API : 서버 시각 확인 · 행 잠금','브라우저 → Worker : 웹캠 프레임 분석','브라우저 → Proctor API : 이벤트 + 사진','Scheduler → 채점 큐 : 종료 시각 자동 제출','콘솔 → 감독관 : 이벤트 타임라인 · 결과'],result:'느린 PC를 재현한 측정(CPU 4배 스로틀, 30초)에서 분석을 Web Worker로 옮겨 메인 스레드 막힘을 55%에서 0%로, 50ms 넘게 끊긴 프레임을 187개에서 0개로 줄였습니다. 실제 카메라·저사양 실기기 확인, 조건별 오탐률과 영상 대비 데이터 절감률 실측은 아직 남아 있어 결과로 주장하지 않습니다.'},
 smart:{name:'SMARTTICKETING',title:'동시 예매와 대규모 대기 요청을 처리하는 예매 시스템',summary:'동일 좌석에 동시에 요청이 들어오는 상황과 대기 순번 조회의 부하를 분석하고, DB 동시성 제어와 Redis Sorted Set, Outbox 기반 비동기 구조로 처리 흐름을 설계했습니다.',tags:['Java 21','Spring Boot 4','MySQL','Redis','React','k6'],problem:'동일 좌석에 여러 사용자가 동시에 접근하면 선점 경쟁이 발생하고, 대기 순번을 조회할 때마다 많은 데이터를 다시 계산하면 조회 비용이 커질 수 있었습니다.',solution:'회차·구역 단위 Lock으로 경쟁 범위를 줄이고 좌석 상태를 다시 확인한 뒤 선점합니다. 대기 순번은 Redis Sorted Set과 ZCOUNT로 앞선 대기자 수를 계산하고, 취소 이벤트는 Outbox에 기록한 뒤 Worker가 비동기로 처리합니다.',architecture:`<div class="arch-map smart-arch">
 <div class="arch-lane"><div class="arch-lane-label">CLIENT</div><div class="arch-node"><b>React UI</b><small>좌석 선택 · 대기 순번 · 티켓</small></div></div>
 <div class="arch-connector"><span>HTTPS / REST API</span><i>↓</i></div>
@@ -64,6 +71,7 @@ projects.realtimechat = {
  result:'k6 기능 테스트에서 HTTP 요청 실패율 0%와 WebSocket 연결 성공을 확인한 실행이 있습니다. 이후 EC2에서 자원 압박과 지연을 관측했으며, 메시지 순서 보장은 해결 완료로 표시하지 않고 후속 검증 과제로 관리합니다.'
 };
 const resources = {
+ pair:[['프로젝트 상세','project-pair.html'],['GitHub · Backend','https://github.com/KosAmigo/pAIr-back'],['GitHub · Frontend','https://github.com/KosAmigo/pAIr-front'],['설계 문서','https://github.com/KosAmigo/pAIr-docs']],
  swing:[['프로젝트 상세','project-swingfit.html'],['GitHub','https://github.com/zuzusnasna/SwingFit'],['발표 자료','https://docs.google.com/presentation/d/1Pq6C9Gpwqa5nS4xreTDfaa-qO3nPzDRG/edit?usp=sharing&ouid=116307840021041251052&rtpof=true&sd=true']],
  game:[['프로젝트 상세','project-gamehub.html'],['GitHub','https://github.com/zuzusnasna/miniproject'],['발표 자료','https://docs.google.com/presentation/d/1O8qmPBlW6gBzqgfcE0S12cH3KzVe9jgL/edit?usp=sharing&ouid=116307840021041251052&rtpof=true&sd=true']],
  ems:[['프로젝트 상세','project-ems.html'],['GitHub','https://github.com/zuzusnasna/equipment-management'],['발표 자료','https://docs.google.com/presentation/d/1KrGjSpPWXOR8gUXXhFqFXyQUNTyPWBGk/edit?usp=sharing&ouid=116307840021041251052&rtpof=true&sd=true']],
@@ -73,7 +81,11 @@ const resources = {
 };
 const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 function renderProject(key, focusDetail=false) {
- const p=projects[key] || projects.smart;
+ const p=projects[key] || projects.pair;
+ const tabs=[...document.querySelectorAll('.project-tab')];
+ const tabIndex=tabs.findIndex(tab=>tab.dataset.project===key);
+ const projectNo=String((tabIndex>=0?tabIndex:Object.keys(projects).indexOf(key))+1).padStart(2,'0');
+ const projectTotal=String(tabs.length||Object.keys(projects).length).padStart(2,'0');
  const root=document.querySelector('#projectDetail');
  if(!root) return;
  document.querySelectorAll('.project-tab').forEach(tab=>{
@@ -86,7 +98,7 @@ function renderProject(key, focusDetail=false) {
  const flowHtml=(p.flow||[]).map((step,i)=>'<article class="flow-step '+esc(step.type||'')+'"><div class="flow-step-top"><b>'+String(i+1).padStart(2,'0')+'</b><span>'+esc(step.title)+'</span></div><p>'+esc(step.detail)+'</p></article>').join('');
  const seqHtml=(p.sequence||[]).map((item,i)=>'<div class="sequence-item"><b>'+String(i+1).padStart(2,'0')+'</b><span>'+esc(item)+'</span></div>').join('');
  root.innerHTML='<article class="project-card">'+
- '<header class="project-head"><span>'+esc(p.name)+'</span><span>PROJECT '+String(Object.keys(projects).indexOf(key)+1).padStart(2,'0')+' / 06</span></header>'+
+ '<header class="project-head"><span>'+esc(p.name)+'</span><span>PROJECT '+projectNo+' / '+projectTotal+'</span></header>'+
  '<h3 class="project-title">'+esc(p.title)+'</h3><div class="project-actions">'+actionHtml+'</div>'+
  '<p class="project-summary">'+esc(p.summary)+'</p><div class="tags">'+p.tags.map(tag=>'<span>'+esc(tag)+'</span>').join('')+'</div>'+
  '<div class="detail-grid"><section><span class="mini-label">01 / PROBLEM</span><p>'+esc(p.problem)+'</p></section><section><span class="mini-label">02 / APPROACH</span><p>'+esc(p.solution)+'</p></section></div>'+
@@ -158,7 +170,7 @@ function initPortfolio(){
    if(!delta)return;event.preventDefault();const next=tabs[(Math.max(current,0)+delta+tabs.length)%tabs.length];next.focus();renderProject(next.dataset.project);
   });
   const query=new URLSearchParams(location.search).get('project');
-  renderProject(projects[query]?query:(switcher.querySelector('.project-tab.active')?.dataset.project||'smart'));
+  renderProject(projects[query]?query:(switcher.querySelector('.project-tab.active')?.dataset.project||'pair'));
  }
  document.querySelectorAll('.contact-copy').forEach(button=>button.addEventListener('click',async()=>{
   const value=button.dataset.copy,status=document.querySelector('.copy-feedback');
