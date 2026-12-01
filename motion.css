@@ -32,13 +32,10 @@ html.m-reveal .m-rv.m-in{opacity:1;transform:none}
 html.m-project .project-switcher{position:relative}
 html.m-project .project-tab{position:relative;z-index:1;transition:color .25s,background .25s}
 html.m-project .project-tab.active{background:transparent;border-bottom-color:var(--line)}
-html.m-project .m-tab-marker{position:absolute;left:0;right:0;top:0;z-index:0;background:#191919;transition:transform .45s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+html.m-project .m-tab-marker{position:absolute;left:0;top:0;z-index:0;background:var(--accent);transition:transform .45s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1),width .45s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 html.m-project .project-detail.m-enter .project-card>*{animation:m-up .55s cubic-bezier(.2,.75,.2,1) both;animation-delay:calc(var(--d,0)*55ms)}
 html.m-project .project-detail.m-enter .arch-node,html.m-project .project-detail.m-enter .flow-step,html.m-project .project-detail.m-enter .sequence-item{animation:m-pop .5s cubic-bezier(.2,.75,.2,1) both;animation-delay:calc(var(--d,0)*60ms + 250ms)}
-html.m-project .arch-connector{position:relative}
-html.m-project .arch-connector::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;transform:translateX(-50%);
- background:repeating-linear-gradient(to bottom,var(--accent) 0 5px,transparent 5px 11px);background-size:1px 22px;animation:m-flow .9s linear infinite;opacity:.65;z-index:0}
-html.m-project .arch-connector>*{position:relative;z-index:1}
+html.m-project .arch-connector i{height:16px;font-size:0;background:repeating-linear-gradient(to bottom,var(--accent) 0 4px,transparent 4px 8px);background-size:1px 16px;animation:m-flow .8s linear infinite}
 html.m-project .arch-node{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
 html.m-project .arch-node:hover{transform:translateY(-3px);border-color:#888;box-shadow:0 8px 0 -2px #e4e8df}
 html.m-project .project-action{transition:transform .2s ease,background .2s,color .2s}
@@ -67,7 +64,7 @@ html.m-marquee .m-band{display:block;position:relative;height:46px;overflow:hidd
 @keyframes m-fade{to{opacity:1}}
 @keyframes m-up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes m-pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
-@keyframes m-flow{to{background-position:0 22px}}
+@keyframes m-flow{to{background-position:0 16px}}
 @keyframes m-scroll{to{transform:translateX(-50%)}}
 @keyframes m-blink{50%{opacity:0}}
 
@@ -76,12 +73,3 @@ html.m-marquee .m-band{display:block;position:relative;height:46px;overflow:hidd
  html[class*="m-"] .m-rv,html[class*="m-"] .m-line>span,html[class*="m-"] .hero-terminal,html[class*="m-"] .eyebrow,html[class*="m-"] .hero-copy,html[class*="m-"] .scroll-link,html[class*="m-"] .terminal-name,html[class*="m-"] .terminal-line,html[class*="m-"] .terminal-tags,html[class*="m-"] .terminal-evidence{opacity:1!important;transform:none!important}
 }
 
-/* Preview-only control panel */
-.m-panel{position:fixed;right:18px;bottom:18px;z-index:300;width:236px;padding:14px 14px 12px;border:1px solid #333;background:#171717;color:#eee;font:11px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;box-shadow:8px 10px 0 rgba(0,0,0,.08)}
-.m-panel b{display:block;margin-bottom:8px;color:#cfd8cc;font-size:10px;letter-spacing:.14em}
-.m-panel label{display:flex;align-items:center;gap:8px;padding:3px 0;cursor:pointer}
-.m-panel input{accent-color:#8fa58d}
-.m-panel button{width:100%;margin-top:10px;padding:7px;border:1px solid #555;background:transparent;color:#eee;cursor:pointer;font:inherit;letter-spacing:.08em}
-.m-panel button:hover{background:#2a2a2a}
-.m-panel.m-min label,.m-panel.m-min button{display:none}
-.m-panel b{cursor:pointer}

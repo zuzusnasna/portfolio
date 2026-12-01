@@ -311,3 +311,10 @@ body{background:var(--paper)}
 footer{background:var(--panel)}
 :focus-visible{outline-color:#5f735e}
 @media(max-width:760px){.project-switcher{border-radius:8px}.project-card{box-shadow:0 8px 24px rgba(31,39,31,.04)}}
+
+/* Fixes 2026-12-01: Korean line breaks, diagram width, single connector arrow */
+h1,h2,h3,h4,p,small,strong,b,li{word-break:keep-all}
+@media(max-width:1050px){.arch-lane{flex-wrap:wrap}.arch-lane-label{flex:1 0 100%;padding:0 0 2px}}
+@media(max-width:520px){.arch-link{transform:rotate(90deg)}}
+.arch-connector i{position:relative;font-size:0;color:transparent;overflow:visible}
+.arch-connector i::after{content:"";position:absolute;left:50%;bottom:-4px;border:3.5px solid transparent;border-top:4.5px solid #999;transform:translateX(-50%)}

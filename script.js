@@ -94,7 +94,10 @@ function renderProject(key, focusDetail=false) {
   tab.setAttribute('aria-selected',String(active));
   tab.tabIndex=active?0:-1;
  });
- const actionHtml=(resources[key]||[]).map(([label,url],i)=>'<a class="project-action '+(i===0?'project-action-primary':'')+'" href="'+esc(url)+'" '+(/^https?:/.test(url)?'target="_blank" rel="noreferrer"':'')+'>'+esc(label)+' ↗</a>').join('');
+ const actionHtml=(resources[key]||[]).map(([label,url],i)=>{
+  const external=/^https?:/.test(url);
+  return '<a class="project-action '+(i===0?'project-action-primary':'')+'" href="'+esc(url)+'" '+(external?'target="_blank" rel="noreferrer"':'')+'>'+esc(label)+(external?' ↗':' →')+'</a>';
+ }).join('');
  const flowHtml=(p.flow||[]).map((step,i)=>'<article class="flow-step '+esc(step.type||'')+'"><div class="flow-step-top"><b>'+String(i+1).padStart(2,'0')+'</b><span>'+esc(step.title)+'</span></div><p>'+esc(step.detail)+'</p></article>').join('');
  const seqHtml=(p.sequence||[]).map((item,i)=>'<div class="sequence-item"><b>'+String(i+1).padStart(2,'0')+'</b><span>'+esc(item)+'</span></div>').join('');
  root.innerHTML='<article class="project-card">'+
@@ -132,9 +135,17 @@ async function loadGitHubActivity(){
   setText('activeRepoCount',activeRepos.size);
   setText('activityDate','조회 기준 '+formatDate(new Date()));
   const commits=[];
-  pushes.forEach(event=>(event.payload?.commits||[]).forEach(commit=>{
-   commits.push({repo:event.repo?.name||'repository',sha:commit.sha||event.payload?.head||'',message:commit.message||'커밋 메시지 없음',date:event.created_at});
-  }));
+  pushes.forEach(event=>{
+   const repo=event.repo?.name||'repository';
+   const listed=event.payload?.commits||[];
+   if(listed.length){
+    listed.forEach(commit=>commits.push({repo,sha:commit.sha||event.payload?.head||'',message:commit.message||'커밋 메시지 없음',date:event.created_at}));
+    return;
+   }
+   // GitHub public events no longer always include commit lists; fall back to the pushed branch head.
+   const branch=String(event.payload?.ref||'').replace('refs/heads/','')||'branch';
+   commits.push({repo,sha:event.payload?.head||'',message:branch+' 브랜치에 푸시',date:event.created_at});
+  });
   const unique=Array.from(new Map(commits.map(commit=>[commit.sha||commit.repo+commit.date+commit.message,commit])).values()).slice(0,8);
   if(list){
    if(!unique.length){

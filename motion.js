@@ -7,8 +7,6 @@
   const root = document.documentElement;
 
   const enabled = new Set(FEATURES);
-  const saved = sessionStorage.getItem('motion-off');
-  if (saved) saved.split(',').filter(Boolean).forEach(f => enabled.delete(f));
   FEATURES.forEach(f => root.classList.toggle(f, enabled.has(f)));
 
   function setupProgress() {
@@ -77,7 +75,7 @@
     const groups = [
       '.section-label', '.about-grid h2', '.lead', '.principles article', '.stack-heading', '.stack-row',
       '.method h2', '.method-list > div', '.github-heading', '.github-overview', '.contribution-panel',
-      '.contact h2', '.contact-links', '.projects-layout'
+      '.contact h2', '.contact-links', '.project-switcher'
     ];
     const targets = document.querySelectorAll(groups.join(','));
     const siblingIndex = new Map();
@@ -92,7 +90,7 @@
       if (!entry.isIntersecting) return;
       entry.target.classList.add('m-in');
       io.unobserve(entry.target);
-    }), { rootMargin: '0px 0px -10% 0px', threshold: 0.12 });
+    }), { rootMargin: '0px 0px -8% 0px', threshold: 0 });
     targets.forEach(el => io.observe(el));
   }
 
@@ -107,7 +105,8 @@
       const active = switcher.querySelector('.project-tab.active');
       if (!active) return;
       marker.style.height = active.offsetHeight + 'px';
-      marker.style.transform = 'translateY(' + active.offsetTop + 'px)';
+      marker.style.width = active.offsetWidth + 'px';
+      marker.style.transform = 'translate(' + active.offsetLeft + 'px,' + active.offsetTop + 'px)';
     };
     const stagger = () => {
       detail.classList.remove('m-enter');
@@ -158,28 +157,7 @@
     hero.after(band);
   }
 
-  function setupPanel() {
-    if (!document.body.hasAttribute('data-motion-preview')) return;
-    const labels = { 'm-progress': '스크롤 진행 바', 'm-hero': '히어로 등장·타이핑', 'm-reveal': '스크롤 등장', 'm-project': '프로젝트 전환·흐름선', 'm-spotlight': '커서 조명·기울기', 'm-marquee': '기술 스택 띠' };
-    const panel = document.createElement('div');
-    panel.className = 'm-panel';
-    panel.innerHTML = '<b>MOTION 시안 ▾</b>' + FEATURES.map(f =>
-      '<label><input type="checkbox" data-f="' + f + '"' + (enabled.has(f) ? ' checked' : '') + '>' + labels[f] + '</label>').join('') +
-      '<button type="button">처음부터 다시 보기 ↻</button>';
-    panel.querySelector('b').addEventListener('click', () => panel.classList.toggle('m-min'));
-    panel.addEventListener('change', e => {
-      const f = e.target.dataset.f;
-      if (!f) return;
-      root.classList.toggle(f, e.target.checked);
-      const off = FEATURES.filter(x => !root.classList.contains(x));
-      sessionStorage.setItem('motion-off', off.join(','));
-    });
-    panel.querySelector('button').addEventListener('click', () => { scrollTo(0, 0); location.reload(); });
-    document.body.appendChild(panel);
-  }
-
   function init() {
-    setupPanel();
     if (reduced) return;
     setupProgress();
     setupHero();
