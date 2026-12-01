@@ -77,3 +77,32 @@ html[data-theme="dark"] .hero::before{background-image:radial-gradient(circle,#3
 html[data-theme="dark"] .recent-commit:hover,html[data-theme="dark"] .contact-copy:hover{background:var(--panel-2)}
 html[data-theme="dark"] .commit-empty{border-color:var(--line)}
 html[data-theme="dark"] ::selection{background:#ecece7;color:#121312}
+
+/* ---------- Detail pages ---------- */
+html[data-accent] .detail-primary-link{background:var(--accent);border-color:var(--accent)}
+html[data-accent] .detail-primary-link:hover{background:color-mix(in srgb,var(--accent) 82%,#000)}
+html[data-accent] .verification-note,html[data-accent] .realtime-callout,html[data-accent] .realtime-open-issue{border-left-color:var(--accent)}
+html[data-accent] .metric-bar{background:var(--accent)}
+html[data-accent] .performance-summary strong,html[data-accent] .realtime-metrics strong{color:var(--accent-text)}
+html[data-cards="soft"] .detail-info-card,html[data-cards="soft"] .detail-side-index,html[data-cards="soft"] .detail-outcome,html[data-cards="soft"] .engineering-card,html[data-cards="soft"] .detail-step,html[data-cards="soft"] .performance-card,html[data-cards="soft"] .performance-visual-card,html[data-cards="soft"] .performance-summary article,html[data-cards="soft"] .realtime-flow-grid article,html[data-cards="soft"] .realtime-improvement-grid article,html[data-cards="soft"] .realtime-next-grid article,html[data-cards="soft"] .realtime-metrics>div,html[data-cards="soft"] .performance-details,html[data-cards="soft"] .performance-table-wrap,html[data-cards="soft"] .grafana-video-frame{border-radius:14px;overflow:hidden}
+html[data-cards="soft"] .detail-solution,html[data-cards="soft"] .verification-note,html[data-cards="soft"] .performance-note,html[data-cards="soft"] .realtime-callout,html[data-cards="soft"] .realtime-open-issue{border-radius:0 12px 12px 0}
+html[data-cards="soft"] .detail-info-card,html[data-cards="soft"] .detail-side-index,html[data-cards="soft"] .engineering-card,html[data-cards="soft"] .performance-card{border-color:transparent;background:#fff;box-shadow:0 1px 2px rgba(20,24,30,.04),0 12px 32px -14px rgba(20,24,40,.16)}
+html[data-cards="soft"] .detail-primary-link,html[data-cards="soft"] .detail-secondary-link,html[data-cards="soft"] .detail-resource-links a,html[data-cards="soft"] .detail-bottom-links a,html[data-cards="soft"] .performance-footer-actions a,html[data-cards="soft"] .realtime-footer-actions a,html[data-cards="soft"] .detail-tags span,html[data-cards="soft"] .detail-feature code{border-radius:8px}
+html[data-cards="soft"] .detail-feature{transition:background .2s}
+html[data-cards="soft"] .detail-feature:hover{background:color-mix(in srgb,var(--accent) 4%,transparent)}
+
+html[data-theme="dark"] .project-detail-page{background:var(--paper)}
+html[data-theme="dark"] .detail-info-card,html[data-theme="dark"] .detail-side-index,html[data-theme="dark"] .engineering-card,html[data-theme="dark"] .performance-card{background:#191b18;border-color:var(--line)}
+html[data-theme="dark"][data-cards="soft"] .detail-info-card,html[data-theme="dark"][data-cards="soft"] .detail-side-index,html[data-theme="dark"][data-cards="soft"] .engineering-card,html[data-theme="dark"][data-cards="soft"] .performance-card{border:1px solid var(--line);box-shadow:none}
+html[data-theme="dark"] .detail-outcome{background:#1a1d24}
+html[data-theme="dark"] .detail-eyebrow span,html[data-theme="dark"] .detail-section-label span:first-child,html[data-theme="dark"] .performance-note strong{color:var(--ink)}
+html[data-theme="dark"] .detail-back-link{color:#a3a39c}
+html[data-theme="dark"] .detail-back-link:hover{color:#fff}
+html[data-theme="dark"] .detail-tags span,html[data-theme="dark"] .detail-feature code,html[data-theme="dark"] .performance-tag{color:#bdbdb6}
+html[data-theme="dark"] .detail-feature code{background:var(--panel-2)}
+html[data-theme="dark"] .detail-primary-link{color:#fff}
+html[data-theme="dark"] .performance-footer-actions a:hover,html[data-theme="dark"] .realtime-footer-actions a:hover{background:var(--ink);color:#121312}
+html[data-theme="dark"] .metric-track{background:#2a2d29}
+html[data-theme="dark"] .metric-bar.after{background:#6b6e69}
+html[data-theme="dark"] .performance-table th{color:#bdbdb6}
+html[data-theme="dark"] .performance-note,html[data-theme="dark"] .detail-info-card>span,html[data-theme="dark"] .performance-visual-card>span{color:#a3a39c}

@@ -1,11 +1,14 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-accent="indigo" data-font="pretendard" data-cards="soft" data-labels="line" data-projects="chips" data-cursor="ring">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="SmartTicketing Redis 조회 최적화와 취소 후 대기자 자동 선점 흐름의 제한된 테스트 결과">
 <title>SmartTicketing 성능 측정 결과 — 주상혁 포트폴리오</title>
-  <link rel="stylesheet" href="portfolio.css?v=20261107">
+  <link rel="stylesheet" href="portfolio.css?v=20261201">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="design.css?v=20261201b">
+  <script>try{var t=localStorage.getItem('portfolio-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 </head>
 <body class="project-detail-page performance-page" data-project="smart">
 <header class="site-header">
@@ -63,5 +66,6 @@
   <section class="detail-outcome"><div><span>03 / CONCLUSION</span><h2>수치의 의미와 한계까지 함께 기록</h2></div><p>이번 결과는 대기 순번 계산 SQL, 반복 조회에서 발생한 SQL과 JDBC 결과 행, 취소 후 자동 선점 흐름의 성공 여부를 비교한 것입니다. 제한된 테스트에서 관찰한 변화이며, 실제 운영 트래픽의 응답 시간이나 처리량 개선율로 해석하지 않았습니다. 다음 검증 단계에서는 충분한 반복 횟수와 동시 사용자 규모를 확보하고 p50·p95 응답 시간, 오류율, 처리량, 자원 사용량을 함께 측정해야 합니다.</p><div class="performance-footer-actions"><a href="project-smartticketing.html">SmartTicketing 상세로 돌아가기 ↗</a><a href="https://github.com/zuzusnasna/SmartTicketing" target="_blank" rel="noreferrer">GitHub 저장소 ↗</a><a href="index.html#projects">전체 프로젝트 ↗</a></div></section>
 </main>
 <footer><span>JUSANGHYEOK</span><span>© 2026</span></footer>
+<script src="design.js?v=20261201"></script>
 </body>
 </html>
