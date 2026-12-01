@@ -1,0 +1,79 @@
+/* "Modern soft" look + light/dark theme. Each part is keyed to an html[data-*] attribute set in index.html. */
+
+/* ---------- Accent: indigo ---------- */
+html[data-accent="indigo"]{--accent:#4b56a8;--accent-text:#4b56a8}
+html[data-accent] .hero h1 em,html[data-accent] .about-grid h2 span,html[data-accent] .github-heading h2 span,html[data-accent] .contact h2 em{color:var(--accent-text)}
+html[data-accent] .project-action-primary{background:var(--accent);border-color:var(--accent)}
+html[data-accent] .project-action-primary:hover{background:color-mix(in srgb,var(--accent) 82%,#000);border-color:color-mix(in srgb,var(--accent) 82%,#000)}
+html[data-accent] .project-tab.active{background:var(--accent);border-bottom-color:var(--accent)}
+html[data-accent] .terminal-evidence{border-color:var(--accent)}
+html[data-accent] :focus-visible{outline-color:var(--accent)}
+
+/* ---------- Font: Pretendard ---------- */
+html[data-font="pretendard"] body,html[data-font="pretendard"] button{font-family:"Pretendard Variable",Pretendard,Inter,-apple-system,"Segoe UI",sans-serif}
+
+/* ---------- Cards: rounded with soft shadow ---------- */
+html[data-cards="soft"] .project-card,html[data-cards="soft"] .contribution-panel,html[data-cards="soft"] .github-overview,html[data-cards="soft"] .contact-links,html[data-cards="soft"] .principles article,html[data-cards="soft"] .hero-terminal{border-radius:18px;border-color:transparent;box-shadow:0 1px 2px rgba(20,24,30,.04),0 12px 32px -12px rgba(20,24,40,.18)}
+html[data-cards="soft"] .contact-links{overflow:hidden}
+html[data-cards="soft"] .arch-node,html[data-cards="soft"] .flow-step,html[data-cards="soft"] .sequence-item,html[data-cards="soft"] .project-action,html[data-cards="soft"] .tags span,html[data-cards="soft"] .arch-map,html[data-cards="soft"] .diagram{border-radius:10px}
+html[data-cards="soft"] .principles article{padding:18px;background:#fff}
+
+/* ---------- Section headings: label + fading line ---------- */
+html[data-labels="line"] .section-label{display:flex;align-items:center;gap:16px}
+html[data-labels="line"] .section-label::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--accent),transparent)}
+
+/* ---------- Project list: horizontal chips ---------- */
+html[data-projects="chips"] .projects-layout{grid-template-columns:minmax(0,1fr);gap:22px}
+html[data-projects="chips"] .project-switcher{position:sticky;top:70px;z-index:20;display:flex;flex-direction:row;gap:8px;overflow-x:auto;padding:12px 0;border:0;border-radius:0;background:var(--paper);box-shadow:none;scrollbar-width:none}
+html[data-projects="chips"] .project-switcher::-webkit-scrollbar{display:none}
+html[data-projects="chips"] .project-tab{flex:0 0 auto;width:auto;min-height:0;display:flex;gap:8px;padding:9px 15px;border:1px solid var(--line);border-radius:999px;background:#fff}
+html[data-projects="chips"] .project-tab.active{border-color:var(--accent);color:#fff}
+html[data-projects="chips"] .m-tab-marker{border-radius:999px}
+
+/* ---------- Cursor: following ring (pointer devices only) ---------- */
+.d-cursor{display:none}
+html[data-cursor="ring"] .d-cursor{position:fixed;left:0;top:0;z-index:400;display:block;width:30px;height:30px;margin:-15px 0 0 -15px;border:1.5px solid var(--accent);border-radius:50%;pointer-events:none;transition:width .2s,height .2s,margin .2s,background .2s}
+html[data-cursor="ring"] .d-cursor.is-hover{width:54px;height:54px;margin:-27px 0 0 -27px;background:color-mix(in srgb,var(--accent) 14%,transparent)}
+html[data-cursor="ring"] .d-cursor-dot{z-index:401;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border:0;background:var(--accent)}
+@media (hover:none),(prefers-reduced-motion:reduce){html[data-cursor="ring"] .d-cursor{display:none}}
+
+/* ---------- Light / dark toggle in the header ---------- */
+.site-header nav{align-items:center}
+.d-theme-toggle{display:inline-grid;place-items:center;flex:0 0 auto;width:30px;height:30px;margin-left:4px;padding:0;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--ink);font-size:14px;line-height:1;cursor:pointer;transition:background .2s,border-color .2s,transform .3s}
+.d-theme-toggle:hover{border-color:var(--line-dark);background:var(--panel);transform:rotate(-20deg)}
+@media(max-width:520px){.d-theme-toggle{width:26px;height:26px;font-size:12px;margin-left:0}}
+
+/* ---------- Dark theme ---------- */
+html[data-theme="dark"]{--ink:#ecece7;--muted:#a3a39c;--quiet:#8a8a84;--line:#2c2e2b;--line-dark:#3d403b;--paper:#121312;--panel:#1b1d1a;--panel-2:#222521;color-scheme:dark}
+html[data-theme="dark"][data-accent="indigo"]{--accent:#7b86d9;--accent-text:#a3abeb}
+html[data-theme="dark"] body{background:var(--paper);color:var(--ink)}
+html[data-theme="dark"] p{color:var(--muted)}
+html[data-theme="dark"] .site-header{background:rgba(18,19,18,.88);border-color:var(--line)}
+html[data-theme="dark"] .site-header nav a{color:#b5b5ae}
+html[data-theme="dark"] .site-header nav a:hover{color:#fff}
+html[data-theme="dark"] .project-card,html[data-theme="dark"] .project-switcher,html[data-theme="dark"] .project-tab,html[data-theme="dark"] .contact-copy,html[data-theme="dark"] .contact-links,html[data-theme="dark"] .contact-links>a,html[data-theme="dark"] .contribution-graph,html[data-theme="dark"] .arch-node,html[data-theme="dark"] .project-action,html[data-theme="dark"] .m-band,html[data-theme="dark"] .principles article,html[data-theme="dark"] .contribution-panel,html[data-theme="dark"] .github-overview{background:#191b18;color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"][data-projects="chips"] .project-switcher{background:var(--paper)}
+html[data-theme="dark"] .project-tab{color:#a3a39c}
+html[data-theme="dark"] .project-tab:hover{background:var(--panel-2);color:#fff}
+html[data-theme="dark"] .project-tab.active,html[data-theme="dark"] .project-action-primary{color:#fff}
+html[data-theme="dark"] .project-action-primary{background:#4b56a8;border-color:#4b56a8}
+html[data-theme="dark"] .diagram,html[data-theme="dark"] .flow-step,html[data-theme="dark"] .sequence-item,html[data-theme="dark"] .sequence>div{background:#161816;border-color:var(--line)}
+html[data-theme="dark"] .arch-node.primary{background:#20231f;border-color:#4a4e47}
+html[data-theme="dark"] .arch-node.database,html[data-theme="dark"] .flow-step.database{background:#1c261b;border-color:#3c5139}
+html[data-theme="dark"] .arch-node.cache,html[data-theme="dark"] .flow-step.cache{background:#28251a;border-color:#5a4f30}
+html[data-theme="dark"] .arch-node.async,html[data-theme="dark"] .flow-step.async{background:#231f29;border-color:#4b4159}
+html[data-theme="dark"] .arch-node.fallback{background:#2a201b;border-color:#5f4436}
+html[data-theme="dark"] .arch-node small,html[data-theme="dark"] .arch-note,html[data-theme="dark"] .arch-fork{color:#a3a39c}
+html[data-theme="dark"] .arch-note b{color:#ddd}
+html[data-theme="dark"] .tags span,html[data-theme="dark"] .detail-tags span{color:#bdbdb6;border-color:var(--line-dark)}
+html[data-theme="dark"] .visual-title,html[data-theme="dark"] .project-head,html[data-theme="dark"] .mini-label{color:#bdbdb6}
+html[data-theme="dark"] .hero-terminal{background:#0b0c0b;border-color:#2c2e2b;box-shadow:12px 14px 0 #1b1d1a}
+html[data-theme="dark"][data-cards="soft"] .hero-terminal{box-shadow:0 18px 40px -16px rgba(0,0,0,.8)}
+html[data-theme="dark"][data-cards="soft"] .project-card,html[data-theme="dark"][data-cards="soft"] .contribution-panel,html[data-theme="dark"][data-cards="soft"] .github-overview,html[data-theme="dark"][data-cards="soft"] .contact-links,html[data-theme="dark"][data-cards="soft"] .principles article{border:1px solid var(--line);box-shadow:none}
+html[data-theme="dark"] img[src*="simpleicons.org"][src$="111111"]{filter:invert(1)}
+html[data-theme="dark"] .contribution-graph img{filter:invert(.92) hue-rotate(180deg) saturate(1.4)}
+html[data-theme="dark"] footer{background:#0e0f0e;color:#8a8a84}
+html[data-theme="dark"] .hero::before{background-image:radial-gradient(circle,#3a4038 1px,transparent 1.4px)!important}
+html[data-theme="dark"] .recent-commit:hover,html[data-theme="dark"] .contact-copy:hover{background:var(--panel-2)}
+html[data-theme="dark"] .commit-empty{border-color:var(--line)}
+html[data-theme="dark"] ::selection{background:#ecece7;color:#121312}
