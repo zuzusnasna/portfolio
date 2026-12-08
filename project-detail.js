@@ -79,46 +79,8 @@
       outcome:"모바일에서 별도 서버 추론에 의존하지 않고 영상 분석 파이프라인을 구성했습니다. 분석 추정값은 모델과 영상 조건에 영향을 받으며, 별도 검증 수치가 없는 성능 개선율은 기재하지 않았습니다.",
       repo:"https://github.com/zuzusnasna/SwingFit", source:"https://github.com/zuzusnasna/SwingFit/blob/main/app/src/main/java/com/example/swingfit/BallAnalyzer.kt", resources:[["논문 PDF","https://github.com/zuzusnasna/SwingFit/blob/main/DCS_2025_%ED%95%98%EA%B3%84%EC%A2%85%ED%95%A9%ED%95%99%EC%88%A0%EB%8C%80%ED%9A%8C_%EB%8C%80%ED%95%99%EC%83%9D%EB%85%BC%EB%AC%B8%EA%B2%BD%EC%A7%84%EB%8C%80%ED%9A%8C_%EB%85%BC%EB%AC%B8_%EC%86%A1%EC%A3%BC%EB%B0%95%ED%8C%80.pdf"],["발표 자료","https://docs.google.com/presentation/d/1Pq6C9Gpwqa5nS4xreTDfaa-qO3nPzDRG/edit?usp=sharing&ouid=116307840021041251052&rtpof=true&sd=true"]]
     },
-    game:{
-      index:"02", name:"GAMEHUB", category:"JAVA WEB · COMMUNITY · ACCESS CONTROL",
-      title:"게시판 CRUD를 넘어 리소스 단위 권한을 설계하다",
-      lead:"게임 카테고리별 게시판에서 회원이 글과 댓글로 소통하고, 회원 등급·역할·카테고리 관리자 권한에 따라 작업을 허용하는 Java Servlet 기반 커뮤니티 웹 애플리케이션입니다.",
-      problem:"게시판 기능은 글 작성·수정·삭제 자체보다 누가 어떤 리소스를 변경할 수 있는지 결정하는 일이 중요합니다. 로그인 여부만 확인하면 다른 사용자의 글을 수정하거나 삭제하는 요청을 막을 수 없습니다.",
-      approach:"Servlet이 HTTP 요청과 세션을 처리하고 DTO로 데이터를 전달하며 DAO가 JDBC를 통해 Oracle에 접근합니다. 삭제 요청에서는 로그인 회원, 대상 게시글, 시스템 관리자, 카테고리 관리자, 작성자 본인을 확인한 뒤 허용된 요청만 논리 삭제합니다.",
-      stack:["Java","Jakarta Servlet","Apache Tomcat 10.1","Oracle Database","JDBC","HTML/CSS/JavaScript","Maven"],
-      features:[
-        ["회원·계정","회원가입, 로그인·로그아웃, 마이페이지, 회원 정보와 계정 상태, 회원 레벨을 관리합니다.","LoginServlet · MemberDAO"],
-        ["계층형 게임 카테고리","카테고리를 계층 구조로 구성하고 카테고리별 게시판을 제공하며, 활성·비활성 상태와 관리자 권한을 관리합니다.","CategoryDAO"],
-        ["게시글·댓글","글 목록·상세·작성·수정·삭제, 조회수, 공지, 댓글과 대댓글, 좋아요·싫어요 기능을 제공합니다.","PostServlets · CommentDAO"],
-        ["역할 기반 관리","MEMBER_ROLE을 통한 역할 구조, 카테고리 관리자 신청·지정, 카테고리 이용 제한(BAN) 및 신청 상태를 관리합니다.","CategoryManagerDAO · Role"],
-        ["서버 측 권한 확인","PostDeleteServlet은 기존 세션과 대상 게시글을 확인한 후 시스템 관리자·카테고리 관리자·작성자 중 하나인지 검사합니다. 미인증은 401, 권한 부족은 403, 없는 글은 404로 구분합니다.","PostDeleteServlet#doPost"],
-        ["논리 삭제","권한 확인을 통과한 요청만 PostDAO의 삭제 기능으로 넘기며 실제 행 제거 대신 삭제 상태를 기록합니다.","PostDAO.delete()"]
-      ],
-      flow:[
-        ["01","HTTP 요청","브라우저에서 게시글·댓글·회원 기능을 요청합니다."],
-        ["02","Servlet","요청 파라미터와 세션을 확인하고 작업별 처리 흐름을 결정합니다."],
-        ["03","DAO / DTO","DAO가 JDBC로 Oracle에 접근하고 DTO를 통해 계층 간 데이터를 전달합니다."],
-        ["04","권한 검증","회원 역할, 카테고리 관리자 권한, 리소스 작성자 여부를 판정합니다."],
-        ["05","DB 반영","허용된 변경만 실행하고 논리 삭제 등 상태를 데이터베이스에 반영합니다."],
-        ["06","JSON 응답","HTTP 상태 코드와 JSON 메시지로 성공 또는 오류를 클라이언트에 전달합니다."]
-      ],
-      engineering:[
-        ["인증과 인가 분리","세션이 존재하는지만 보는 데서 끝내지 않고 작업 대상과 사용자의 관계까지 확인해 리소스 단위 인가를 수행합니다."],
-        ["권한 실패를 명시적으로 응답","401(로그인 필요), 400(잘못된 요청), 404(대상 없음), 403(권한 없음)을 구분해 클라이언트가 실패 원인을 처리할 수 있게 합니다."],
-        ["계층 분리","Servlet의 요청 처리, DTO의 데이터 전달, DAO의 SQL 접근을 분리해 기능별 코드 책임을 구분합니다."]
-      ],
-      tradeoffs:[
-        ["서버 세션 vs 토큰 인증","Servlet 기반 서버 렌더링·요청 흐름에서는 세션으로 인증 상태를 관리하기 쉽지만, 세션 저장소와 서버 간 공유 정책을 별도로 설계해야 합니다."],
-        ["논리 삭제 vs 물리 삭제","논리 삭제는 운영 기록과 복구 가능성을 남기지만, 조회 시 삭제 상태를 빠뜨리지 않도록 모든 관련 쿼리의 조건 관리가 필요합니다."],
-        ["계층 분리 vs 구현 복잡도","Servlet·DTO·DAO를 나누면 책임이 분명해지지만 작은 기능에도 계층 간 코드가 늘어납니다."]
-      ],
-      verification:"PostDeleteServlet의 서버 측 권한 검사와 401·403·404 응답 분기를 코드에서 확인할 수 있습니다. 권한 테스트의 전체 통과 수나 부하 지표는 확인된 자료가 없어 별도 수치로 주장하지 않습니다.",
-      role:"팀 프로젝트입니다. README의 DAO/DTO/Servlet 기반 구조와 저장소의 게시글 삭제 Servlet을 함께 확인해 권한 판정 및 오류 처리 흐름을 중심으로 설명했습니다.",
-      outcome:"단순 CRUD를 넘어 회원 역할과 리소스 소유권을 함께 확인하는 커뮤니티 권한 구조를 구현했습니다. 팀 프로젝트의 전체 기여를 개인 단독 구현으로 표현하지 않고 저장소에서 확인 가능한 구조와 흐름을 중심으로 정리했습니다.",
-      repo:"https://github.com/zuzusnasna/miniproject", source:"https://github.com/zuzusnasna/miniproject/blob/main/src/main/java/com/gamecommunity/servlet/PostDeleteServlet.java", resources:[["프로젝트 보고서","https://github.com/zuzusnasna/miniproject/blob/main/GameHub%20%EB%B3%B4%EA%B3%A0%EC%84%9C.pdf"],["발표 자료","https://docs.google.com/presentation/d/1O8qmPBlW6gBzqgfcE0S12cH3KzVe9jgL/edit?usp=sharing&ouid=116307840021041251052&rtpof=true&sd=true"]]
-    },
     ems:{
-      index:"03", name:"EMS", category:"FULL STACK · EQUIPMENT OPERATIONS",
+      index:"02", name:"EMS", category:"FULL STACK · EQUIPMENT OPERATIONS",
       title:"장비 현황과 변경 이력을 한곳에서 관리하다",
       lead:"제조 현장의 장비를 등록·조회·수정·삭제하고 장비명·유형·상태·위치로 검색하며 공장별 현황과 상태 변경 이력을 확인하는 Spring Boot + React 웹 시스템입니다.",
       problem:"장비 정보가 목록이나 별도 문서에 분산되면 현재 상태를 파악하기 어렵고, 상태가 바뀐 이유와 시점을 추적하기도 어렵습니다. 운영 화면에서는 검색과 현황 요약, 변경 내역 확인이 함께 필요합니다.",
@@ -156,7 +118,7 @@
       repo:"https://github.com/zuzusnasna/equipment-management", source:"https://github.com/zuzusnasna/equipment-management/blob/main/src/main/java/com/example/equipmentmanagement/equipment/EquipmentController.java", resources:[["프로젝트 보고서","https://github.com/zuzusnasna/equipment-management/blob/main/EMS%20%EB%B3%B4%EA%B3%A0%EC%84%9C.pdf"],["발표 자료","https://docs.google.com/presentation/d/1KrGjSpPWXOR8gUXXhFqFXyQUNTyPWBGk/edit?usp=sharing&ouid=116307840021041251052&rtpof=true&sd=true"]]
     },
     smart:{
-      index:"04", name:"SMARTTICKETING", category:"FULL STACK · CONCURRENCY · REDIS · CI/CD",
+      index:"03", name:"SMARTTICKETING", category:"FULL STACK · CONCURRENCY · REDIS · CI/CD",
       title:"선호 기반 자동 예매와 대기열을 안정적으로 처리하다",
       lead:"선호 영화관·좌석 구역을 저장해 두면 조건에 맞는 좌석을 자동 탐색·선점하고, 매진 회차는 취소표 대기와 자동 배정으로 연결하는 영화 예매 서비스입니다.",
       problem:"인기 회차에는 동일 좌석에 요청이 몰려 중복 선점 위험이 생깁니다. 대기 순번을 매번 DB에서 다시 계산하면 요청이 늘수록 조회 비용이 커지고, 취소표 배정·결제·티켓 발급이 따로 움직이면 상태가 어긋날 수 있습니다.",
@@ -195,7 +157,7 @@
       repo:"https://github.com/zuzusnasna/SmartTicketing", source:"https://github.com/zuzusnasna/SmartTicketing/blob/main/src/main/java/smartticketing/service/TicketService.java", live:"https://smartticketing.duckdns.org", resources:[["성능 측정 결과","project-smartticketing-performance.html"],["발표 자료","https://github.com/zuzusnasna/SmartTicketing/blob/main/SmartTicketing%20%EB%B0%9C%ED%91%9C.pptx"]]
     },
     meet:{
-      index:"05", name:"MEET-UP", category:"FULL STACK · MAP · GROUP PLANNING · TRANSIT",
+      index:"04", name:"MEET-UP", category:"FULL STACK · MAP · GROUP PLANNING · TRANSIT",
       title:"모임 장소 결정부터 귀가 계획과 정산까지 연결하다",
       lead:"여러 참여자의 출발지와 장소 후보를 지도에서 확인하고 투표로 모임 장소를 결정하며, 목적에 따른 정산과 귀가 경로 확인까지 한 흐름으로 연결하는 웹 서비스입니다.",
       problem:"여럿이 만날 장소를 정할 때 장소 후보 투표뿐 아니라 참여자별 출발지, 귀가 경로와 모임 비용까지 함께 고려해야 합니다. 이 정보가 여러 서비스에 흩어져 있으면 장소 결정과 모임 준비가 번거로워집니다.",
