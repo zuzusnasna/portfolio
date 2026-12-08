@@ -64,7 +64,7 @@ projects.realtimechat = {
  result:'k6 기능 테스트에서 HTTP 요청 실패율 0%와 WebSocket 연결 성공을 확인한 실행이 있습니다. 이후 EC2에서 자원 압박과 지연을 관측했으며, 메시지 순서 보장은 해결 완료로 표시하지 않고 후속 검증 과제로 관리합니다.'
 };
 const resources = {
- pair:[['프로젝트 상세','project-pair.html'],['GitHub · Backend','https://github.com/zuzusnasna/pAIr-back'],['GitHub · Frontend','https://github.com/zuzusnasna/pAIr-front'],['GitHub · Vision','https://github.com/zuzusnasna/pAIr-vision'],['설계 문서','https://github.com/zuzusnasna/pAIr-docs']],
+ pair:[['프로젝트 상세','project-pair.html'],['README','https://github.com/zuzusnasna/.github/blob/main/profile/README.md'],['GitHub · Backend','https://github.com/zuzusnasna/pAIr-back'],['GitHub · Frontend','https://github.com/zuzusnasna/pAIr-front'],['GitHub · Vision','https://github.com/zuzusnasna/pAIr-vision'],['설계 문서','https://github.com/zuzusnasna/pAIr-docs']],
  swing:[['프로젝트 상세','project-swingfit.html'],['GitHub','https://github.com/zuzusnasna/SwingFit'],['발표 자료','https://docs.google.com/presentation/d/1Pq6C9Gpwqa5nS4xreTDfaa-qO3nPzDRG/edit?usp=sharing&ouid=116307840021041251052&rtpof=true&sd=true']],
  ems:[['프로젝트 상세','project-ems.html'],['GitHub','https://github.com/zuzusnasna/equipment-management'],['발표 자료','https://docs.google.com/presentation/d/1KrGjSpPWXOR8gUXXhFqFXyQUNTyPWBGk/edit?usp=sharing&ouid=116307840021041251052&rtpof=true&sd=true']],
  smart:[['프로젝트 상세','project-smartticketing.html'],['성능 측정','project-smartticketing-performance.html'],['GitHub','https://github.com/zuzusnasna/SmartTicketing'],['발표 자료','https://github.com/zuzusnasna/SmartTicketing/blob/main/SmartTicketing%20%EB%B0%9C%ED%91%9C.pptx']],
