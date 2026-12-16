@@ -311,7 +311,7 @@ const COLS={
  {h:'RESULT',items:[['GPU → CPU 전환 경로','코드에서 확인','ok'],['단계 탐색 + Tracking 구조','코드에서 확인','ok'],['성능 수치','아직 없음','pause']],cls:'sm'}]};
 const pas=n=>`<div class="pas">${COLS[n].map(c=>`<div class="pcol"><h4>${c.h}</h4>${c.vis||''}<ul class="st">${c.items.map(([b,sub,k])=>`<li class="${k||''} ${c.cls||''}"><b>${esc(b)}</b><span>${esc(sub)}</span></li>`).join('')}</ul>${c.one?`<p class="one">${esc(c.one)}</p>`:''}</div>`).join('')}</div>`;
 const SHOTS={
-'pAIr':[['pair/03-exam-live.jpg','응시 화면: 과제, 코드 편집기, AI 대화를 한 화면에'],['pair/04-report.jpg','결과 리포트: 항목별 점수와 풀이 타임라인'],['pair/05-replay-tree.jpg','복기 트리: 대화와 작업 기록을 시간순으로'],['pair/02-dashboard.jpg','개인 대시보드']]};
+'pAIr':[['pair/01-entry-env.jpg','입장 환경 점검: 웹캠과 휴대폰 보조 카메라, 귀·손목 사진 확인'],['pair/02-proctor-events.jpg','감독관 콘솔: 탭·창 이탈, 얼굴 없음 같은 이벤트를 시간순으로'],['pair/03-evidence-photos.jpg','증거 사진: 이벤트 앞 8초, 뒤 4초의 웹캠·휴대폰 사진'],['pair/04-session-result.jpg','회차 결과: 점수 분포와 순위']]};
 const gallery=n=>SHOTS[n]?`<div class="fig"><div class="cap">SCREENS · 실제 화면</div><div class="shots">${SHOTS[n].map(([f,c])=>`<figure><a href="shots/${f}" target="_blank" rel="noopener"><img src="shots/${f}" alt="${esc(c)}"></a><figcaption>${esc(c)}</figcaption></figure>`).join('')}</div></div>`:'';
 const DEMOS={'pAIr':['pair',470],'SMARTTICKETING':['smart',470],'REAL-TIME CHAT':['chat',470],'MEET-UP':['meet',520],'EMS':['ems',470],'SWINGFIT':['swing',470]};
 let curTab=0;
