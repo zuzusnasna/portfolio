@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>스윙 분석 체험</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="demo.css">
+<style>
+.strip{display:grid;grid-template-columns:repeat(40,1fr);gap:3px;margin:8px 0}
+.f{height:28px;border-radius:3px;background:var(--s2);border:1px solid var(--line);cursor:pointer;position:relative}
+.f.c{background:color-mix(in srgb,var(--acc) 55%,var(--s2));border-color:var(--acc)}
+.f.n{background:var(--acc);border-color:var(--acc)}
+.f.t{background:color-mix(in srgb,var(--ok) 50%,var(--s2));border-color:var(--ok)}
+.f.imp::after{content:"";position:absolute;left:50%;top:-6px;width:2px;height:40px;background:var(--warn);transform:translateX(-50%)}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute)}.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.big{font:700 26px var(--sans);color:var(--ink)}
+</style></head><body>
+<div class="bar">
+ <label><input type="radio" name="m" value="full"> 전체 프레임을 같은 방식으로 분석</label>
+ <label><input type="radio" name="m" value="cf" checked> Coarse → Fine + Tracking</label>
+ <label>기기 <select id="dev"><option value="gpu">GPU Delegate 지원</option><option value="cpu">미지원 또는 초기화 실패</option></select></label>
+ <span class="sim">브라우저 안 시뮬레이션 · 프레임 수는 예시</span>
+</div>
+<div class="box"><h4>영상 프레임 160개 · 클릭하면 임팩트 위치가 바뀝니다</h4><div class="strip" id="strip"></div>
+ <div class="lg"><span><i style="background:var(--warn)"></i>임팩트</span><span><i style="background:color-mix(in srgb,var(--acc) 55%,var(--s2))"></i>Coarse 탐색</span><span><i style="background:var(--acc)"></i>Fine 탐색</span><span><i style="background:color-mix(in srgb,var(--ok) 50%,var(--s2))"></i>Tracking</span></div></div>
+<div class="cols" style="margin-top:12px">
+ <div class="box"><h4>추론 횟수</h4><span class="big" id="cnt"></span><p class="mute" id="cmp" style="font-size:13px"></p></div>
+ <div class="box"><h4>실행 경로</h4><div class="steps" id="path" style="margin:0"></div><p class="mute" id="pn" style="font-size:13px;margin-top:8px"></p></div>
+</div>
+<script>
+document.documentElement.dataset.theme=new URLSearchParams(location.search).get('t')||'slate';
+const $=id=>document.getElementById(id),N=160,STEP=16,FINE=8,TRACK=10;let imp=88;
+function draw(){const mode=document.querySelector('input[name=m]:checked').value,cls=Array(N).fill('');let n=0;
+ if(mode==='full'){cls.fill('n');n=N}
+ else{const cs=[];for(let i=0;i<N;i+=STEP){cls[i]='c';cs.push(i)}n=cs.length;
+  const best=cs.reduce((a,b)=>Math.abs(b-imp)<Math.abs(a-imp)?b:a);
+  for(let i=Math.max(0,best-FINE);i<=Math.min(N-1,best+FINE);i++){if(cls[i]!=='c')n++;cls[i]='n'}
+  for(let i=best+FINE+1;i<=Math.min(N-1,best+FINE+TRACK);i++){cls[i]='t';n++}}
+ $('strip').innerHTML=cls.map((c,i)=>`<div class="f ${c} ${i===imp?'imp':''}" data-i="${i}"></div>`).join('');
+ document.querySelectorAll('.f').forEach(e=>e.onclick=()=>{imp=+e.dataset.i;draw()});
+ $('cnt').textContent=n+' / '+N+'프레임';$('cmp').textContent=mode==='full'?'모든 프레임을 같은 비용으로 분석합니다.':`전체의 약 ${Math.round(n/N*100)}%만 분석합니다. 넓게 훑고, 후보 주변만 촘촘히 보고, 이후는 추적합니다.`;
+ const gpu=$('dev').value==='gpu';
+ $('path').innerHTML=gpu?'<span class="on">640×640 전처리</span><span class="on">GPU Delegate</span>':'<span class="on">640×640 전처리</span><span class="bad">GPU Delegate 실패</span><span class="on">CPU + XNNPACK</span>';
+ $('pn').textContent=gpu?'GPU Delegate를 쓸 수 있으면 GPU로 추론합니다.':'지원하지 않거나 초기화에 실패하면 CPU와 XNNPACK으로 전환해서 같은 분석을 이어갑니다.'}
+document.querySelectorAll('input[name=m]').forEach(e=>e.onchange=draw);$('dev').onchange=draw;draw();
+</script><script src="demo.js"></script></body></html>

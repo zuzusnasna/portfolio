@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>시험 시작·자동 제출 체험</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="demo.css">
+<style>
+.tl{display:flex;height:34px;border-radius:8px;overflow:hidden;border:1px solid var(--line);margin:6px 0 4px}
+.tl div{display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mute);background:var(--s1);border-right:1px solid var(--line)}
+.tl div.on{background:color-mix(in srgb,var(--acc) 30%,var(--s1));color:var(--ink);font-weight:600}
+.c{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.c:last-child{border:0}.c b{color:var(--ink);min-width:72px}.c .t{font:12px var(--mono);color:var(--mute);min-width:150px}
+.big{font:700 28px var(--mono);color:var(--ink)}
+</style></head><body>
+<div class="bar"><span class="sim" style="margin:0">브라우저 안 시뮬레이션 · 시간은 데모용으로 줄였습니다(실제는 시험 시간 20~60분, 유예 10초)</span><button id="rs" style="margin-left:auto">처음부터</button></div>
+<div class="box" style="margin-bottom:12px"><h4>서버 Clock 기준 진행</h4>
+ <div style="display:flex;gap:16px;align-items:baseline"><span class="big" id="clock">00:00</span><span class="mute" id="phase">시작 대기</span></div>
+ <div class="tl" id="tl"><div style="flex:8">시작 전 8초</div><div style="flex:14">시험 진행 14초</div><div style="flex:10">마감 + 10초 유예</div><div style="flex:3">자동 제출</div></div></div>
+<div class="box"><h4>응시자 3명 (각자 PC 시계가 다름)</h4><div id="cs"></div></div>
+<p class="mute" style="font-size:13px;margin-top:10px">시작 요청은 PC 시계가 아니라 서버 시각으로만 판단하므로, 시계가 빠르거나 느려도 모두 같은 순간에 시작합니다. 마감 10초 뒤에도 제출하지 않은 응시는 스케줄러가 대신 제출합니다.</p>
+<script>
+document.documentElement.dataset.theme=new URLSearchParams(location.search).get('t')||'slate';
+const $=id=>document.getElementById(id),START=8,END=22,GRACE=32;
+const P=[['응시자 A',-40],['응시자 B',0],['응시자 C',25]];let t0,S;
+const fmt=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function init(){S=P.map(()=>({st:'대기',m:''}));t0=Date.now();
+ $('cs').innerHTML=P.map((p,i)=>`<div class="c"><b>${p[0]}</b><span class="t" id="pc${i}"></span><button id="s${i}">시작 요청</button><button id="f${i}" disabled>제출</button><span id="m${i}"></span></div>`).join('');
+ P.forEach((_,i)=>{$('s'+i).onclick=()=>start(i);$('f'+i).onclick=()=>{S[i].st='제출';S[i].m='<span class="ok">직접 제출했습니다.</span>'}})}
+function now(){return(Date.now()-t0)/1000}
+function start(i){const n=now(),pcT=n+P[i][1];
+ if(n<START){S[i].m=`<span class="warn">거절: 내 PC는 ${fmt(Math.max(0,pcT-START))} 후 시작으로 보이지만, 서버 시각은 아직 시작 전입니다.</span>`;return}
+ if(n>END){S[i].m='<span class="mute">이미 마감됐습니다.</span>';return}
+ S[i].st='진행';S[i].m='<span class="ok">허락: 서버 시각이 시작 시각을 지났습니다.</span>'}
+function tick(){const n=now();$('clock').textContent=fmt(n);
+ const ph=n<START?0:n<END?1:n<GRACE?2:3;$('phase').textContent=['시작 대기','시험 진행 중','마감, 유예 중','자동 제출 완료'][ph];
+ [...$('tl').children].forEach((d,k)=>d.className=k===ph?'on':'');
+ P.forEach((p,i)=>{$('pc'+i).textContent='PC 시계 '+fmt(n+p[1]+60)+' ('+(p[1]>0?'+':'')+p[1]+'초)';
+  $('f'+i).disabled=S[i].st!=='진행'||n>GRACE;
+  if(ph===3&&S[i].st==='진행'){S[i].st='제출';S[i].m='<span class="warn">마감 + 10초 뒤 자동 제출됐습니다.</span>'}
+  $('m'+i).innerHTML=S[i].m})}
+$('rs').onclick=init;init();setInterval(tick,200);
+</script><script src="demo.js"></script></body></html>

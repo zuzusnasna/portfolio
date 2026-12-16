@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>모임 체험</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="demo.css">
+<style>
+svg{width:100%;height:auto;display:block;background:var(--s2);border-radius:8px;border:1px solid var(--line)}
+.v{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.v:last-of-type{border:0}
+.v b{color:var(--ink)}.v.w b::after{content:" · 선택됨";color:var(--ok);font-weight:600;font-size:12px}
+.pp{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.pp label{display:flex;gap:4px;align-items:center}
+.big{font:700 22px var(--sans);color:var(--ink)}
+</style></head><body>
+<div class="bar"><span class="sim" style="margin:0">브라우저 안 시뮬레이션 · 지도는 구조를 보여 주는 도식입니다(실제는 Kakao Maps)</span></div>
+<div class="cols">
+ <div class="box"><h4>지도: 참여자 출발지와 후보 장소</h4><svg viewBox="0 0 300 220" id="map" role="img" aria-label="출발지와 후보 장소 도식"></svg></div>
+ <div>
+  <div class="box" style="margin-bottom:12px"><h4>장소 후보 투표</h4><div id="votes"></div></div>
+  <div class="box"><h4>정산 (참여한 사람끼리 나누기)</h4>
+   <div class="pp" id="pp"></div>
+   <div style="display:flex;gap:8px;align-items:center"><input id="amt" type="number" min="0" step="1000" value="64000" style="width:110px"><span class="mute">원</span><span style="margin-left:auto" class="big" id="per">-</span></div>
+   <p class="mute" id="sub" style="font-size:12px;margin-top:4px"></p></div>
+ </div>
+</div>
+<script>
+document.documentElement.dataset.theme=new URLSearchParams(location.search).get('t')||'slate';
+const $=id=>document.getElementById(id);
+const people=[['민준',50,50],['서연',250,40],['지호',60,180],['하은',240,170]];
+const places=[['A 카페',150,95,0],['B 식당',110,140,0],['C 스터디룸',200,130,0]];
+let win=null;
+const draw=()=>{let s='';
+ if(win!==null)people.forEach(p=>s+=`<line x1="${p[1]}" y1="${p[2]}" x2="${places[win][1]}" y2="${places[win][2]}" stroke="var(--acc2)" stroke-width="1.5" stroke-dasharray="4 3"/>`);
+ people.forEach(p=>s+=`<circle cx="${p[1]}" cy="${p[2]}" r="9" fill="var(--s1)" stroke="var(--mute)" stroke-width="2"/><text x="${p[1]}" y="${p[2]+4}" text-anchor="middle" font-size="10" fill="var(--ink)">${p[0][0]}</text><text x="${p[1]}" y="${p[2]+24}" text-anchor="middle" font-size="10" fill="var(--mute)">${p[0]}</text>`);
+ places.forEach((p,i)=>s+=`<path d="M${p[1]} ${p[2]}l-7 -12a8 8 0 1 1 14 0z" fill="${win===i?'var(--ok)':'var(--acc)'}"/><text x="${p[1]+12}" y="${p[2]-6}" font-size="11" fill="var(--ink)">${p[0]}</text>`);
+ $('map').innerHTML=s;
+ const top=Math.max(...places.map(p=>p[3]));win=top?places.findIndex(p=>p[3]===top):null;
+ $('votes').innerHTML=places.map((p,i)=>`<div class="v ${win===i?'w':''}"><b>${p[0]}</b><span><span class="mute">${p[3]}표</span> <button data-i="${i}">투표</button></span></div>`).join('');
+ document.querySelectorAll('#votes button').forEach(b=>b.onclick=()=>{places[+b.dataset.i][3]++;draw()})};
+$('pp').innerHTML=people.map((p,i)=>`<label><input type="checkbox" checked data-p="${i}">${p[0]}</label>`).join('');
+const pay=()=>{const n=document.querySelectorAll('#pp input:checked').length,a=+$('amt').value||0;
+ $('per').textContent=n?Math.ceil(a/n/100)*100+'원':'-';$('sub').textContent=n?`총 ${a.toLocaleString()}원 ÷ ${n}명 (100원 단위 올림)`:'참여자를 선택하세요.'};
+$('amt').oninput=pay;document.querySelectorAll('#pp input').forEach(e=>e.onchange=pay);
+draw();pay();
+</script><script src="demo.js"></script></body></html>

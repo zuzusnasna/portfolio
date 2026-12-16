@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>예매 체험</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="demo.css">
+<style>
+.seats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.seat{padding:12px 0;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--s2);color:var(--ink);cursor:pointer;font-weight:600}
+.seat.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.seat.taken{background:color-mix(in srgb,var(--ok) 25%,var(--s1));border-color:var(--ok);cursor:default}
+.seat.dup{background:color-mix(in srgb,var(--bad) 28%,var(--s1));border-color:var(--bad);cursor:default}
+.seat small{display:block;font-weight:400;font-size:11px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.u{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.u.s{border-color:var(--ok);color:var(--ok)}.u.f{border-color:var(--mute)}
+</style></head><body>
+<div class="bar">
+ <label>동시에 누르는 사람 <input type="range" id="n" min="2" max="10" value="5"> <b id="nv" style="color:var(--ink)">5</b>명</label>
+ <label><input type="checkbox" id="lock"> 회차·구역 Lock + 좌석 상태 재검증</label>
+ <span class="sim">브라우저 안 시뮬레이션 · 실제 서버 아님</span>
+</div>
+<div class="box"><h4>한 회차 · 한 구역 · 좌석 (하나를 골라 동시에 예매)</h4><div class="seats" id="seats"></div>
+<div style="margin-top:12px;display:flex;gap:8px;align-items:center"><button class="p" id="go">동시에 예매하기</button><button id="rs">초기화</button><span id="res" style="margin-left:8px"></span></div>
+<div class="chips" id="chips"></div></div>
+<p class="mute" style="font-size:13px;margin-top:10px">Lock이 없으면 모두가 "빈 좌석"이라고 읽은 뒤 저장해서 한 좌석에 여러 명이 예약됩니다. Lock을 쓰면 한 명씩 처리하고, 좌석 상태를 다시 확인해 나머지는 거절됩니다.</p>
+<script>
+document.documentElement.dataset.theme=new URLSearchParams(location.search).get('t')||'slate';
+const $=id=>document.getElementById(id);let sel=null,holders={};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function draw(){$('seats').innerHTML=Array.from({length:12},(_,i)=>{const id='A'+(i+1),h=holders[id]||[];
+ return`<div class="seat ${sel===id?'sel':''} ${h.length>1?'dup':h.length?'taken':''}" data-id="${id}" tabindex="0" role="button">${id}<small>${h.length>1?h.length+'명 예약됨':h.length?'예약됨':'빈 좌석'}</small></div>`}).join('');
+ document.querySelectorAll('.seat').forEach(e=>{const pick=()=>{if(!holders[e.dataset.id]){sel=e.dataset.id;draw()}};e.onclick=pick;e.onkeydown=k=>{if(k.key==='Enter'||k.key===' ')pick()}})}
+$('n').oninput=()=>$('nv').textContent=$('n').value;
+$('rs').onclick=()=>{holders={};sel=null;$('chips').innerHTML='';$('res').textContent='';draw()};
+$('go').onclick=async()=>{
+ if(!sel){$('res').innerHTML='<span class="warn">좌석을 먼저 고르세요.</span>';return}
+ const n=+$('n').value,lock=$('lock').checked;$('go').disabled=true;holders[sel]=[];$('chips').innerHTML='';$('res').textContent='';
+ const users=Array.from({length:n},(_,i)=>'사용자 '+(i+1));
+ const el=users.map(u=>{const e=document.createElement('span');e.className='u';e.textContent=u+' · 대기';$('chips').append(e);return e});
+ if(!lock){for(const e of el){e.textContent=e.textContent.replace('대기','빈 좌석 확인')}await sleep(500);
+  for(let i=0;i<n;i++){holders[sel].push(users[i]);el[i].className='u s';el[i].textContent=users[i]+' · 예약 성공'}draw();
+  $('res').innerHTML=`<span class="bad">${n}명이 같은 좌석을 예약했습니다. 중복 예약입니다.</span>`}
+ else{for(let i=0;i<n;i++){el[i].textContent=users[i]+' · Lock 획득 중'; await sleep(350);
+   if(!holders[sel].length){holders[sel].push(users[i]);el[i].className='u s';el[i].textContent=users[i]+' · 예약 성공'}
+   else{el[i].className='u f';el[i].textContent=users[i]+' · 이미 선점됨(재검증)'}}
+  draw();$('res').innerHTML='<span class="ok">1명만 예약됐고 나머지는 거절됐습니다.</span>'}
+ $('go').disabled=false};
+draw();
+</script><script src="demo.js"></script></body></html>

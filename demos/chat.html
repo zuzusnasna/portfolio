@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>채팅 체험</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="demo.css">
+<style>
+.win{display:flex;flex-direction:column;height:230px}
+.msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px 0}
+.m{max-width:80%;padding:6px 10px;border-radius:10px;background:var(--s2);color:var(--ink);align-self:flex-start;font-size:13px}
+.m.me{align-self:flex-end;background:var(--acc);color:var(--onacc)}
+.in{display:flex;gap:6px;margin-top:8px}.in input{flex:1;min-width:0}
+.db{font-size:12px;color:var(--mute);margin-top:6px}
+</style></head><body>
+<div class="bar">
+ <label><input type="checkbox" id="redis" checked> Redis Pub/Sub로 인스턴스 사이 전달</label>
+ <span class="sim">브라우저 안 시뮬레이션 · 실제 서버 아님</span>
+</div>
+<div class="cols">
+ <div class="box"><h4>사용자 A · App 1에 연결</h4><div class="win"><div class="msgs" id="mA"></div><div class="in"><input id="iA" placeholder="메시지 입력 후 Enter" maxlength="60"><button class="p" id="bA">보내기</button></div></div></div>
+ <div class="box"><h4>사용자 B · App 2에 연결</h4><div class="win"><div class="msgs" id="mB"></div><div class="in"><input id="iB" placeholder="B로 보내 보기" maxlength="60"><button class="p" id="bB">보내기</button></div></div></div>
+</div>
+<div class="steps" id="st"><span>STOMP 수신</span><span>MySQL 저장</span><span>Redis 발행</span><span>상대 인스턴스 수신</span><span>WebSocket 전달</span></div>
+<p id="note" class="mute" style="font-size:13px">A에서 메시지를 보내 보세요. 위 체크를 끄면 App 2에 붙은 B에게 전달되지 않습니다. 이것이 인스턴스를 나눴을 때 생기는 문제입니다.</p>
+<div class="db" id="db">MySQL messages: 0건</div>
+<script>
+document.documentElement.dataset.theme=new URLSearchParams(location.search).get('t')||'slate';
+const $=id=>document.getElementById(id),st=[...$('st').children];let saved=0,busy=false;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const add=(w,t,me)=>{const e=document.createElement('div');e.className='m'+(me?' me':'');e.textContent=t;$('m'+w).append(e);$('m'+w).scrollTop=1e9};
+async function send(from,text){
+ text=text.trim();if(!text||busy)return;busy=true;const to=from==='A'?'B':'A';
+ st.forEach(s=>s.className='');$('note').textContent='';
+ add(from,text,true);
+ for(let i=0;i<3;i++){st[i].className='on';await sleep(300);if(i===1){saved++;$('db').textContent='MySQL messages: '+saved+'건'}}
+ if(!$('redis').checked){st[2].className='bad';$('note').innerHTML='<span class="bad">Redis 발행이 없어서 다른 인스턴스에는 이벤트가 가지 않았습니다.</span> 메시지는 DB에 저장됐지만 '+to+'에게는 실시간으로 전달되지 않습니다.';busy=false;return}
+ for(let i=3;i<5;i++){st[i].className='on';await sleep(300)}
+ add(to,text,false);$('note').innerHTML='<span class="ok">전달 완료.</span> '+to+'의 화면에 도착했습니다.';busy=false}
+for(const w of['A','B']){const go=()=>{send(w,$('i'+w).value);$('i'+w).value=''};$('b'+w).onclick=go;$('i'+w).onkeydown=e=>{if(e.key==='Enter')go()}}
+</script><script src="demo.js"></script></body></html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>장비 수정 체험</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="demo.css"></head><body>
+<div class="bar">
+ <label><input type="checkbox" id="tx" checked> 하나의 Transaction으로 처리</label>
+ <label><input type="checkbox" id="fail"> 이력 저장 중 오류 발생시키기</label>
+ <span class="sim">브라우저 안 시뮬레이션 · 실제 서버 아님</span>
+</div>
+<div class="box" style="margin-bottom:12px"><h4>장비 수정 요청</h4>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+  <span class="mute">상태</span><select id="to"><option>가동</option><option>점검</option><option>폐기</option></select>
+  <input id="why" placeholder="변경 사유 (필수)" style="flex:1;min-width:140px"><button class="p" id="go">수정</button><button id="rs">초기화</button></div></div>
+<div class="steps" id="st"><span>사유 검증</span><span>상태 UPDATE</span><span>이력 INSERT</span><span>Commit / Rollback</span></div>
+<div class="cols">
+ <div class="box"><h4>장비 테이블</h4><table><tr><th>장비</th><th>상태</th></tr><tr><td>EQ-001 프레스기</td><td id="cur">가동</td></tr></table></div>
+ <div class="box"><h4>변경 이력 테이블</h4><table id="hist"><tr><th>이전</th><th>이후</th><th>사유</th></tr></table></div>
+</div>
+<p id="res" style="margin-top:12px"></p>
+<script>
+document.documentElement.dataset.theme=new URLSearchParams(location.search).get('t')||'slate';
+const $=id=>document.getElementById(id),st=[...$('st').children],sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let cur='가동',hist=[];
+const render=()=>{$('cur').textContent=cur;$('hist').innerHTML='<tr><th>이전</th><th>이후</th><th>사유</th></tr>'+hist.map(h=>`<tr><td>${h[0]}</td><td>${h[1]}</td><td>${h[2]}</td></tr>`).join('')};
+$('rs').onclick=()=>{cur='가동';hist=[];st.forEach(s=>s.className='');$('res').textContent='';render()};
+$('go').onclick=async()=>{
+ const why=$('why').value.trim(),to=$('to').value;st.forEach(s=>s.className='');$('res').textContent='';
+ if(!why){st[0].className='bad';$('res').innerHTML='<span class="warn">변경 사유가 없어서 요청이 거절됐습니다. (사유 검증)</span>';return}
+ if(to===cur){$('res').innerHTML='<span class="warn">현재와 같은 상태입니다.</span>';return}
+ const tx=$('tx').checked,fail=$('fail').checked,before=cur;$('go').disabled=true;
+ st[0].className='on';await sleep(300);
+ st[1].className='on';cur=to;render();await sleep(400);
+ if(fail){st[2].className='bad';await sleep(400);
+  if(tx){cur=before;render();st[3].className='bad';st[3].textContent='Rollback';
+   $('res').innerHTML='<span class="ok">Rollback으로 장비 상태도 원래대로 돌아왔습니다. 두 테이블이 일치합니다.</span>'}
+  else{st[3].className='';st[3].textContent='Commit / Rollback';
+   $('res').innerHTML='<span class="bad">장비 상태만 바뀌고 변경 이력은 남지 않았습니다. 상태와 이력이 어긋났습니다.</span>'}}
+ else{st[2].className='on';hist.push([before,to,why]);render();await sleep(300);st[3].className='on';st[3].textContent='Commit';
+  $('res').innerHTML='<span class="ok">장비 수정과 이력 저장이 함께 반영됐습니다.</span>'}
+ $('go').disabled=false;$('why').value=''};
+render();
+</script><script src="demo.js"></script></body></html>
