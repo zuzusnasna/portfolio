@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>컴퓨터 속 도시 체험</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="demo.css">
+<style>
+.city{display:flex;align-items:flex-end;gap:10px;height:210px;padding:12px 12px 0;border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(var(--s1),var(--s2));overflow:hidden;position:relative}
+.city:after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:var(--line)}
+.b{flex:1;min-width:46px;max-width:110px;border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;background:var(--s2);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;padding:6px 2px;font:600 11px var(--sans);transition:height .35s ease,opacity .3s,box-shadow .3s;position:relative;z-index:1}
+.b[aria-pressed=true]{outline:2px solid var(--acc2)}
+.b i{font-style:normal;font:500 10px var(--mono);color:var(--mute);margin-top:2px}
+.b .w{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:8px;width:70%}
+.b .w u{height:5px;border-radius:1px;background:var(--line);text-decoration:none}
+.b .w u.on{background:var(--warn)}
+.b.off{opacity:.18;height:16px!important;pointer-events:auto}
+.b.hot{box-shadow:0 0 14px color-mix(in srgb,var(--bad) 70%,transparent);border-color:var(--bad)}
+.kind{font:500 10px var(--mono);letter-spacing:.04em}
+.k-br{color:#7aa7ff}.k-dev{color:#5fd4a0}.k-db{color:#f0b36a}.k-?{color:var(--mute)}
+</style></head><body>
+<div class="bar">
+ <label>메모리 <input type="range" id="mem" min="0" max="100" value="55" style="accent-color:var(--acc)"></label>
+ <label>네트워크 <input type="range" id="net" min="0" max="100" value="30" style="accent-color:var(--acc)"></label>
+ <span class="sim">브라우저 안 시뮬레이션 · 예시 프로그램, 이 PC의 값이 아님</span>
+</div>
+<div class="city" id="city" role="group" aria-label="프로그램을 건물로 보여 주는 예시 도시"></div>
+<div class="cols" style="margin-top:12px">
+ <div class="box"><h4>선택한 건물</h4><div id="info" class="mute">건물을 눌러 보세요. 한 번 더 누르면 프로그램이 꺼지고 건물이 가라앉습니다.</div></div>
+ <div class="box"><h4>도시 전체</h4><div id="sum"></div></div>
+</div>
+<p style="margin-top:10px" class="mute">실제 앱은 이 컴퓨터의 프로그램 이름, 메모리, CPU, 네트워크, 아이콘을 읽어 건물과 차량으로 보여 줍니다. 읽지 못하는 값은 가짜 값을 채우지 않고 "못 읽음"으로 표시합니다.</p>
+<script>
+document.documentElement.dataset.theme=new URLSearchParams(location.search).get('t')||'slate';
+const $=id=>document.getElementById(id);
+const KIND={br:['브라우저','k-br'],dev:['개발 도구','k-dev'],db:['데이터베이스','k-db'],'?':['분류 모름','k-?']};
+const APPS=[
+ {n:'Browser',k:'br',mem:70,cpu:30,on:true},
+ {n:'IDE',k:'dev',mem:85,cpu:45,on:true},
+ {n:'MySQL',k:'db',mem:55,cpu:12,on:true},
+ {n:'Docker',k:'dev',mem:65,cpu:20,on:true},
+ {n:'Unknown',k:'?',mem:null,cpu:null,on:true}];
+let sel=-1;
+const city=$('city');
+function draw(){
+ const mulM=+$('mem').value/55,net=+$('net').value;
+ city.innerHTML='';
+ APPS.forEach((a,i)=>{
+  const bd=document.createElement('button');bd.className='b'+(a.on?'':' off')+(a.mem!=null&&a.on&&a.cpu>=40?' hot':'');
+  bd.setAttribute('aria-pressed',sel===i);bd.setAttribute('aria-label',a.n+(a.on?'':' (꺼짐)'));
+  const h=a.mem==null?70:Math.max(40,Math.min(190,a.mem*1.7*mulM));
+  if(a.on)bd.style.height=h+'px';
+  const lit=a.cpu==null?0:Math.round(a.cpu/100*9);
+  bd.innerHTML=`<span>${a.n}</span><span class="kind ${KIND[a.k][1]}">${KIND[a.k][0]}</span><span class="w">${Array.from({length:9},(_,j)=>`<u class="${j<lit?'on':''}"></u>`).join('')}</span>`;
+  bd.onclick=()=>{if(sel===i){a.on=!a.on}sel=i;draw()};
+  city.append(bd)});
+ const on=APPS.filter(a=>a.on);
+ const heavy=on.filter(a=>a.cpu!=null&&a.cpu>=40).map(a=>a.n);
+ $('sum').innerHTML=`<table><tr><th>켜진 프로그램</th><td>${on.length}개</td></tr><tr><th>차량 수</th><td>${Math.max(1,Math.round(net/12))}대 <span class="mute">(네트워크 양을 따라감)</span></td></tr><tr><th>무거운 건물</th><td>${heavy.length?heavy.join(', '):'없음'}</td></tr></table>`;
+ const a=APPS[sel];
+ $('info').innerHTML=a?`<b style="color:var(--ink)">${a.n}</b> · <span class="kind ${KIND[a.k][1]}">${KIND[a.k][0]}</span><br>${a.on?`메모리 ${a.mem==null?'<span class="warn">못 읽음</span>':Math.round(a.mem*mulM)+' MB (예시)'} · CPU ${a.cpu==null?'<span class="warn">못 읽음</span>':a.cpu+'% (예시)'}`:'<span class="mute">꺼진 프로그램입니다. 한 번 더 누르면 다시 켜집니다.</span>'}`:'건물을 눌러 보세요. 한 번 더 누르면 프로그램이 꺼지고 건물이 가라앉습니다.';
+}
+$('mem').oninput=draw;$('net').oninput=draw;
+draw();
+</script><script src="demo.js"></script></body></html>

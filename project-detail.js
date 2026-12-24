@@ -79,6 +79,82 @@
       outcome:"모바일에서 별도 서버 추론에 의존하지 않고 영상 분석 파이프라인을 구성했습니다. 분석 추정값은 모델과 영상 조건에 영향을 받으며, 별도 검증 수치가 없는 성능 개선율은 기재하지 않았습니다.",
       repo:"https://github.com/zuzusnasna/SwingFit", source:"https://github.com/zuzusnasna/SwingFit/blob/main/app/src/main/java/com/example/swingfit/BallAnalyzer.kt", resources:[["논문 PDF","https://github.com/zuzusnasna/SwingFit/blob/main/DCS_2025_%ED%95%98%EA%B3%84%EC%A2%85%ED%95%A9%ED%95%99%EC%88%A0%EB%8C%80%ED%9A%8C_%EB%8C%80%ED%95%99%EC%83%9D%EB%85%BC%EB%AC%B8%EA%B2%BD%EC%A7%84%EB%8C%80%ED%9A%8C_%EB%85%BC%EB%AC%B8_%EC%86%A1%EC%A3%BC%EB%B0%95%ED%8C%80.pdf"],["발표 자료","https://docs.google.com/presentation/d/1Pq6C9Gpwqa5nS4xreTDfaa-qO3nPzDRG/edit?usp=sharing&ouid=116307840021041251052&rtpof=true&sd=true"]]
     },
+    querysentinel:{
+      index:"06", name:"QUERYSENTINEL", category:"BACKEND · MYSQL · QUERY PERFORMANCE",
+      title:"느려졌다는 알림에서 멈추지 않고, 고치고 다시 재 보기까지 한다",
+      lead:"프로젝트나 DB를 넣으면 조회와 인덱스의 성능 문제를 찾고, 고치는 방법을 샌드박스 DB에 실제로 적용해 다시 재어 보여 주는 개인 프로젝트입니다(2026.10 ~ 2026.12). 등록한 쿼리를 계속 점검해 변경 뒤의 성능 회귀도 잡습니다.",
+      problem:"기존 도구는 쿼리가 느려졌다는 사실까지만 알려 줍니다. 왜 느려졌는지, 무엇으로 고칠지, 고치면 실제로 얼마나 빨라지는지는 사람이 EXPLAIN을 읽고 직접 시험해 봐야 합니다. 인덱스를 지우는 변경 하나로 접근 유형이 전체 스캔으로 바뀌어도 눈에 띄지 않을 수 있습니다.",
+      approach:"감시 쿼리마다 기준(baseline)을 EXPLAIN, 실행 시간, 조회 행 수로 저장하고, 변경 후 다시 재서 정상·경고·실패를 판정합니다. 규칙 엔진이 EXPLAIN 근거와 함께 인덱스 추가나 쿼리 재작성 수정안을 만들고, 검증마다 임시 sandbox 스키마에 적용해 다시 잰 뒤 지웁니다. 수정안은 자동으로 적용하지 않고 근거와 함께 사람에게 보여 줍니다.",
+      stack:["Java 21","Spring Boot","Spring Data JPA","Flyway","MySQL 8.4","React 19","Vite","Docker Compose","Ollama (선택)"],
+      features:[
+        ["기준 측정과 판정","EXPLAIN, 실행 시간, 조회 행 수를 기준으로 저장합니다. 시간 또는 행 수가 3배 이상이거나 전체 스캔으로 나빠지면 실패, 1.5배 이상이면 경고로 판정합니다.","baseline · verdict rules"],
+        ["수정안 생성","규칙 엔진이 인덱스 추가와 쿼리 재작성 수정안을 만듭니다. 켜 두면 규칙이 못 고친 쿼리만 로컬 LLM에 묻습니다.","rule engine · Ollama (optional)"],
+        ["샌드박스 검증","검증마다 임시 스키마를 만들어 수정안을 적용하고 다시 잽니다. 재작성은 원래 쿼리와 같은 행을 돌려주는지도 비교합니다.","sandbox_* schema"],
+        ["진단과 가져오기","프로젝트 파일(JPA, MyBatis, 코드 속 SQL)이나 연결한 DB, MySQL 슬로우 쿼리 로그를 올려 문제 쿼리를 한 번에 찾습니다. 올린 파일은 저장하지 않습니다.","diagnose · slow log import"],
+        ["팀 분리와 권한","데이터를 팀별로 나누고 서버가 로그인 정보의 팀으로 찾습니다. 번호를 받는 모든 주소가 다른 팀의 번호에 '없음'으로 답하는지 TeamIsolationTests로 확인합니다.","TeamIsolationTests"],
+        ["안전장치","수정안은 허용 목록 검사(SuggestionGuard)를 통과한 인덱스 추가 한 문장과 단일 SELECT만 실행합니다. 감시 대상 스키마는 읽기 전용 계정으로 열어 수정안이 바꾸지 못하게 막았습니다.","SuggestionGuard · qs_target"]
+      ],
+      flow:[
+        ["01","쿼리 등록","감시할 쿼리와 파라미터를 최대 5세트까지 등록합니다."],
+        ["02","기준 측정","EXPLAIN, 실행 시간, 조회 행 수를 저장합니다."],
+        ["03","변경 후 재측정","기준과 비교해 정상·경고·실패를 판정합니다."],
+        ["04","수정안","EXPLAIN 근거와 함께 DDL이나 쿼리 수정안을 만듭니다."],
+        ["05","샌드박스 검증","임시 스키마에 적용해 다시 재고, 끝나면 스키마를 지웁니다."],
+        ["06","결과 표시","전후 시간과 행 수, 되돌리는 DDL을 보여 줍니다."]
+      ],
+      engineering:[
+        ["측정 오차 다루기","실행 계획과 행 수가 같은데 시간만 느려졌으면 한 번 더 재서 빠른 쪽으로 판정합니다. 점검이 5번 이상 쌓이면 그 쿼리의 평소 오차 안에서는 경고하지 않습니다."],
+        ["개선 판정 기준","시간이 10% 이상 줄고 전후 측정 범위가 겹치지 않거나, 50% 이상 줄었거나, 조회 행이 10% 이상 줄었을 때만 개선으로 봅니다."],
+        ["권한으로도 막기","수정안이 감시 대상 스키마를 바꾸는 경로를 코드 검사에만 맡기지 않고 DB 계정 권한에서도 막았습니다."]
+      ],
+      tradeoffs:[
+        ["자동 적용 vs 사람이 확인","수정안을 자동으로 적용하면 빠르지만 DB를 잘못 바꿀 위험이 있습니다. 근거와 함께 보여 주고 적용은 사람이 하도록 했습니다."],
+        ["규칙 엔진 vs LLM","규칙은 설명할 수 있고 같은 결과가 나오지만 모르는 패턴은 못 고칩니다. LLM은 선택 기능으로 두고 규칙이 못 고친 쿼리에만 씁니다."],
+        ["실측 vs 추정","실행하지 않고 코드에서 찾은 문제는 추정입니다. 적용하기 전에 '미리 시험하기'로 재 보라고 안내합니다."]
+      ],
+      verification:"샘플 앱(주문 20만 건, 주문 항목 40만 건)에서 인덱스를 지우는 변경을 재현하고, 점검, 수정안, 샌드박스 재측정까지 확인할 수 있습니다. 데이터 증가 시험은 기존 행을 복사하는 방식이라 실제 증가 양상과 다를 수 있습니다. 운영 DB에 연결해 검증한 수치는 없습니다.",
+      role:"개인 프로젝트로 설계와 백엔드, 프론트엔드, DB 구성, 배포 구성을 혼자 만들었습니다. 의도와 범위는 저장소의 docs/intent 문서에 확정해 두고 그 범위 안에서 구현했습니다.",
+      outcome:"쿼리가 느려졌다는 판정에서 끝나지 않고 원인, 수정안, 적용한 뒤의 실측값까지 한 흐름으로 확인하는 도구를 만들었습니다. 1차 범위에서는 GitHub PR 연동, 운영 DB 직접 연결과 상시 감시, 수정안 자동 적용은 하지 않았습니다.",
+      repo:"https://github.com/zuzusnasna/QuerySentinel", source:"https://github.com/zuzusnasna/QuerySentinel/blob/main/README.md", resources:[["README","https://github.com/zuzusnasna/QuerySentinel/blob/main/README.md"]]
+    },
+    city:{
+      index:"07", name:"COMPUTER CITY", category:"DESKTOP · SYSTEM INFO · 3D",
+      title:"컴퓨터 속에서 돌아가는 프로그램을 도시로 본다",
+      lead:"내 컴퓨터에서 실행 중인 프로그램을 건물로, 메모리·CPU·네트워크를 실제 값으로 3D 도시에 보여 주는 개인 시제품입니다(2026.12). 윈도우와 맥에서 읽도록 만들었고, 읽기만 하며 127.0.0.1에서만 열립니다.",
+      problem:"작업 관리자의 표는 어떤 프로그램이 컴퓨터를 얼마나 쓰는지 숫자만 늘어놓습니다. 이 시제품은 그 값을 도시의 모습으로 바꿔 보여 주는 일이 재미있는지 확인하려고 만들었습니다.",
+      approach:"PHP 로컬 서버가 윈도우와 맥에서 프로그램 이름, 메모리, CPU, 네트워크, 아이콘을 읽어 JSON으로 내려 주고, React와 three.js 화면이 건물과 도로, 차량으로 그립니다. 프로그램 종류는 분류표로 나누고 표에 없으면 '분류 모름'으로 둡니다.",
+      stack:["PHP","TypeScript","React 19","three.js","Vite","Electron","GitHub Actions"],
+      features:[
+        ["실제 값 읽기","프로그램 이름, 메모리, CPU, 네트워크, 아이콘을 윈도우와 맥에서 각각 읽습니다. 읽지 못하는 값은 '못 읽음'으로 표시하고 가짜 값을 채우지 않습니다.","WindowsReader · MacReader"],
+        ["건물과 도로","프로그램은 건물로, 종류는 건물 모양과 옥상 표식으로, 지금 상태(계산 중, 통신 연결, 메모리 증감)는 건물의 표시로 나타냅니다. 차량 수는 네트워크 양을 몇 초 늦게 따라갑니다.","three.js"],
+        ["꾸미기","분위기 8가지(네온 야경, 장난감 마을, 노을, 눈 오는 겨울밤, 벚꽃, 바닷속, 우주, 사막)를 바꾸고 하늘·건물·도로 색, 소품, 건물 모양을 고릅니다. 꾸민 내용은 브라우저에 저장됩니다.","themes · decorate mode"],
+        ["부수기 연습과 사진","건물을 부수는 연습 모드와 도시 사진 찍기를 넣었습니다. 무거운 건물 알림, 낮과 밤, 날씨도 있습니다.","smash mode · photo"],
+        ["읽기 전용과 로컬 전용","127.0.0.1에서만 열고 읽기만 합니다. 실행 명령어 인자는 수집하지 않고, 서버는 아이콘을 찾을 때만 파일 경로를 쓰며 화면으로 보내지 않습니다.","localhost only"],
+        ["배포 준비","윈도우용과 맥용 zip을 따로 만들고, 압축을 풀어 시작 파일을 누르면 브라우저에 도시가 뜨도록 준비했습니다. 맥은 사용자에게 맥이 없어 GitHub의 맥 환경에서 자동 시험합니다.","pack.sh · GitHub Actions"]
+      ],
+      flow:[
+        ["01","프로그램 읽기","운영체제별 Reader가 실행 중인 프로그램 목록을 읽습니다."],
+        ["02","값 정리","메모리, CPU, 네트워크, 아이콘을 모으고 읽지 못한 값은 '못 읽음'으로 둡니다."],
+        ["03","종류 분류","분류표로 브라우저, 개발 도구, 데이터베이스 등으로 나눕니다."],
+        ["04","로컬 API","127.0.0.1에서만 JSON으로 내려 줍니다."],
+        ["05","도시 그리기","React와 three.js가 건물, 도로, 차량을 그립니다."],
+        ["06","변화 반영","프로그램이 켜지고 꺼질 때와 메모리가 늘고 줄 때 도시가 바뀝니다."]
+      ],
+      engineering:[
+        ["못 읽는 값은 못 읽음","맥에서 읽지 못하는 값을 추정하거나 채우지 않고 그대로 드러냅니다. 화면의 숫자는 모두 실제 값입니다."],
+        ["읽기 전용, 로컬 전용","시스템을 바꾸는 기능을 두지 않고 127.0.0.1에서만 열며, 수집 항목은 필요한 것으로 한정했습니다."],
+        ["3D를 못 그리는 환경","3D를 그릴 수 없는 컴퓨터에서는 빈 창 대신 그 까닭을 알려 줍니다."]
+      ],
+      tradeoffs:[
+        ["PHP 서버를 함께 넣기","개발을 모르는 사람도 압축만 풀면 켜지게 하려고 작은 PHP 실행 파일을 함께 넣습니다. 대신 배포 파일이 커지고, 맥용 PHP는 받기 전에 출처와 크기를 확인해야 합니다."],
+        ["브라우저 화면 vs 네이티브","브라우저로 그리면 윈도우와 맥이 같은 화면을 쓰지만, 3D를 못 그리는 환경이 생겨 안내 화면을 따로 둬야 합니다."],
+        ["실제 값 vs 보기 좋은 값","보기 좋게 만들 수 있어도 가짜 값은 넣지 않습니다. 대신 읽지 못하는 항목이 있는 환경에서는 화면이 덜 화려합니다."]
+      ],
+      verification:"윈도우용은 새 폴더에 풀어 켜 보는 방식으로, 맥용은 GitHub 맥 환경의 자동 시험으로 확인하도록 정했습니다. 이 페이지에는 CPU·메모리 사용량 같은 성능 수치를 싣지 않았습니다. 체험 화면의 값은 예시이며 방문자 컴퓨터의 값이 아닙니다.",
+      role:"혼자 기획하고 구현한 개인 시제품입니다. 프로그램을 읽는 서버(PHP), 3D 화면(React, three.js), 데스크톱 창(Electron), 윈도우·맥용 배포 구성을 맡았습니다.",
+      outcome:"작업 관리자의 숫자를 도시로 바꿔 보여 주는 동작하는 시제품을 만들었습니다(v1.4.0). 아는 사람 몇 명에게 나눠 주고 재미를 확인하려는 단계이며, 코드는 비공개 저장소에만 있습니다.",
+      repo:"", source:"", resources:[]
+    },
     ems:{
       index:"02", name:"EMS", category:"FULL STACK · EQUIPMENT OPERATIONS",
       title:"장비 현황과 변경 이력을 한곳에서 관리하다",
@@ -221,10 +297,10 @@
       '<div class="detail-eyebrow"><span>' + esc(p.index) + '</span>' + esc(p.category) + '</div>' +
       '<h1>' + esc(p.title) + '</h1><p class="detail-lead">' + esc(p.lead) + '</p>' +
       '<div class="detail-tags">' + p.stack.map(tag => '<span>' + esc(tag) + '</span>').join("") + '</div>' +
-      '<div class="detail-hero-actions"><a class="detail-primary-link" href="' + esc(p.repo) + '" target="_blank" rel="noreferrer">GITHUB REPOSITORY ↗</a>' +
+      '<div class="detail-hero-actions">' + (p.repo ? '<a class="detail-primary-link" href="' + esc(p.repo) + '" target="_blank" rel="noreferrer">GITHUB REPOSITORY ↗</a>' : '<span class="detail-secondary-link">비공개 저장소</span>') +
       (p.live ? '<a class="detail-secondary-link" href="' + esc(p.live) + '" target="_blank" rel="noreferrer">LIVE SERVICE ↗</a>' : '') + '</div>' +
       (p.resources ? '<div class="detail-resource-links">' + p.resources.map(item => '<a href="' + esc(item[1]) + '" target="_blank" rel="noreferrer">' + esc(item[0]) + ' ↗</a>').join("") + '</div>' : '') + '</div>' +
-      '<aside class="detail-side-index"><span>PROJECT FILE</span><strong>' + esc(p.name) + '</strong><div class="detail-side-line"></div><small>OVERVIEW / ARCHITECTURE / IMPLEMENTATION</small><a href="' + esc(p.source) + '" target="_blank" rel="noreferrer">핵심 코드 살펴보기 ↗</a></aside></section>' +
+      '<aside class="detail-side-index"><span>PROJECT FILE</span><strong>' + esc(p.name) + '</strong><div class="detail-side-line"></div><small>OVERVIEW / ARCHITECTURE / IMPLEMENTATION</small>' + (p.source ? '<a href="' + esc(p.source) + '" target="_blank" rel="noreferrer">핵심 코드 살펴보기 ↗</a>' : '') + '</aside></section>' +
     '<section class="detail-section detail-problem-grid"><div class="detail-section-label"><span>01</span><span>WHY THIS PROJECT</span></div><div class="detail-problem-content">' +
       '<article><span>THE PROBLEM</span><h2>무엇이 불편했고,<br>어떤 문제가 있었나</h2><p>' + esc(p.problem) + '</p></article>' +
       '<article class="detail-solution"><span>THE APPROACH</span><h2>문제를 어떤 구조로<br>풀었나</h2><p>' + esc(p.approach) + '</p></article></div></section>' +
@@ -233,5 +309,5 @@
     '<section class="detail-section"><div class="detail-section-label"><span>04</span><span>ENGINEERING DECISIONS</span></div><div class="detail-section-heading"><h2>기술을 선택한 이유</h2><p>기술 이름보다 구현에서 해결해야 했던 문제와 선택의 의미에 집중합니다.</p></div><div class="engineering-grid">' + engineeringHtml + '</div></section>' +
     '<section class="detail-section tradeoff-section"><div class="detail-section-label"><span>05</span><span>TRADE-OFFS & VERIFICATION</span></div><div class="detail-section-heading"><h2>대안과 비교하고, 확인한 범위까지 기록</h2><p>선택의 이점뿐 아니라 운영 비용과 실패 시 보완 경로를 함께 적었습니다.</p></div><div class="engineering-grid">' + tradeoffHtml + '</div><div class="verification-note"><strong>검증 범위</strong><p>' + esc(p.verification || "저장소에서 확인할 수 있는 구현과 테스트 범위를 기준으로 정리했습니다. 측정하지 않은 성능 수치는 주장하지 않습니다.") + '</p></div></section>' +
     '<section class="detail-section detail-contribution"><div class="detail-section-label"><span>05</span><span>MY CONTRIBUTION</span></div><div class="detail-contribution-content"><div><span class="detail-overline">SCOPE & RESPONSIBILITY</span><h2>프로젝트에서 맡은 역할</h2></div><p>' + esc(p.role) + '</p></div></section>' +
-    '<section class="detail-outcome"><div><span>06 / RESULT & NOTES</span><h2>결과와 검증 범위</h2></div><p>' + esc(p.outcome) + '</p><div class="detail-bottom-links"><a href="' + esc(p.repo) + '" target="_blank" rel="noreferrer">저장소에서 전체 코드 보기 ↗</a><a href="index.html?project=' + encodeURIComponent(key) + '#projects">포트폴리오로 돌아가기 ↗</a></div></section>';
+    '<section class="detail-outcome"><div><span>06 / RESULT & NOTES</span><h2>결과와 검증 범위</h2></div><p>' + esc(p.outcome) + '</p><div class="detail-bottom-links">' + (p.repo ? '<a href="' + esc(p.repo) + '" target="_blank" rel="noreferrer">저장소에서 전체 코드 보기 ↗</a>' : '') + '<a href="index.html?project=' + encodeURIComponent(key) + '#projects">포트폴리오로 돌아가기 ↗</a></div></section>';
 })();

@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>쿼리 점검 체험</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="demo.css"></head><body>
+<div class="bar">
+ <span class="mute">감시 쿼리</span><b style="color:var(--ink)">회원별 최근 주문</b>
+ <span class="sim">브라우저 안 시뮬레이션 · 표시한 시간과 행 수는 예시 값</span>
+</div>
+<div class="box" style="margin-bottom:12px"><h4>SQL</h4>
+ <code style="font:13px/1.6 var(--mono);color:var(--ink);word-break:break-all">SELECT id, order_no, total_amount, created_at FROM orders WHERE user_id = ? ORDER BY created_at DESC LIMIT 20</code></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+ <button id="drop">1. 누군가 인덱스를 지웠다 (변경)</button>
+ <button id="fix" disabled>2. 수정안 만들기</button>
+ <button class="p" id="verify" disabled>3. 샌드박스에서 검증</button>
+ <button id="rs">처음으로</button></div>
+<div class="steps" id="st"><span>기준 측정</span><span>변경 후 재측정</span><span>판정</span><span>수정안</span><span>샌드박스 실측</span></div>
+<div class="cols">
+ <div class="box"><h4>기준 (baseline)</h4><table><tr><th>접근 유형</th><td id="bt">ref</td></tr><tr><th>조회 행 수</th><td id="br">20</td></tr><tr><th>시간</th><td id="bm">1.2 ms</td></tr></table></div>
+ <div class="box"><h4>지금</h4><table><tr><th>접근 유형</th><td id="ct">ref</td></tr><tr><th>조회 행 수</th><td id="cr">20</td></tr><tr><th>시간</th><td id="cm">1.2 ms</td></tr></table></div>
+</div>
+<p style="margin-top:12px"><span class="badge ok" id="vd">정상</span> <span id="why" class="mute">변경 전이라 기준과 같습니다.</span></p>
+<pre id="ddl" style="display:none;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--s1);font:13px/1.6 var(--mono);color:var(--ink);white-space:pre-wrap"></pre>
+<p id="res" style="margin-top:10px"></p>
+<script>
+document.documentElement.dataset.theme=new URLSearchParams(location.search).get('t')||'slate';
+const $=id=>document.getElementById(id),st=[...$('st').children],sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const BASE={t:'ref',r:20,m:1.2},DROP={t:'ALL',r:200000,m:85};
+const fmt=n=>n.toLocaleString('ko-KR');
+const show=(p,v)=>{$(p+'t').textContent=v.t;$(p+'r').textContent=fmt(v.r);$(p+'m').textContent=v.m+' ms'};
+const mark=(s,c)=>{st[s].className=c};
+const verdict=(b,c)=>{ /* 판정 기준은 README의 기본 조건: 3배 이상·전체 스캔 악화 = 실패, 1.5배 이상 = 경고. 기준 5ms 미만이면 시간은 보지 않음 */
+ const rowsX=c.r>=100?c.r/b.r:1,timeX=b.m>=5?c.m/b.m:1;
+ if(c.t==='ALL'&&b.t!=='ALL')return['bad','실패','접근 유형이 전체 스캔(ALL)으로 나빠졌고, 조회 행이 '+fmt(Math.round(rowsX))+'배로 늘었습니다.'];
+ if(rowsX>=3||timeX>=3)return['bad','실패','조회 행 또는 시간이 3배 이상 늘었습니다.'];
+ if(rowsX>=1.5||timeX>=1.5)return['warn','경고','조회 행 또는 시간이 1.5배 이상 늘었습니다.'];
+ return['ok','정상','기준과 비슷합니다.'];
+};
+const setV=(b,c)=>{const[k,t,w]=verdict(b,c);$('vd').className='badge '+k;$('vd').textContent=t;$('why').textContent=w};
+function reset(){st.forEach(s=>s.className='');show('c',BASE);setV(BASE,BASE);$('why').textContent='변경 전이라 기준과 같습니다.';mark(0,'on');
+ $('drop').disabled=false;$('fix').disabled=true;$('verify').disabled=true;$('ddl').style.display='none';$('res').textContent=''}
+$('rs').onclick=reset;
+$('drop').onclick=async()=>{$('drop').disabled=true;mark(1,'on');await sleep(350);show('c',DROP);mark(2,'on');setV(BASE,DROP);$('fix').disabled=false;
+ $('res').innerHTML='<span class="warn">DROP INDEX idx_orders_user_created 이후 재측정한 결과입니다.</span>'};
+$('fix').onclick=async()=>{$('fix').disabled=true;mark(3,'on');await sleep(250);
+ $('ddl').style.display='block';$('ddl').textContent='-- EXPLAIN 근거: WHERE user_id = ? ORDER BY created_at DESC 에 맞는 인덱스 없음\nALTER TABLE orders ADD INDEX idx_orders_user_created (user_id, created_at);\n-- 되돌리는 DDL\nALTER TABLE orders DROP INDEX idx_orders_user_created;';
+ $('res').innerHTML='<span class="mute">수정안은 자동으로 적용하지 않고, 근거와 함께 사람에게 보여 줍니다.</span>';$('verify').disabled=false};
+$('verify').onclick=async()=>{$('verify').disabled=true;mark(4,'on');$('res').textContent='임시 sandbox 스키마에 적용하고 다시 재는 중...';await sleep(700);
+ const after={t:'ref',r:20,m:1.3};show('c',after);setV(BASE,after);
+ $('res').innerHTML='<span class="ok">샌드박스에서 접근 유형이 ref로, 조회 행이 20행으로 돌아왔습니다. 임시 스키마는 검증 후 지웁니다.</span>'};
+reset();
+</script><script src="demo.js"></script></body></html>

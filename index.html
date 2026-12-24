@@ -271,7 +271,16 @@ const P=[
 {n:'SWINGFIT',t:'모바일 AI 영상 분석의 실행 안정성과 분석 효율 개선',
  s:'TensorFlow Lite를 GPU와 CPU로 나눠 실행하고, 영상 전체를 같은 비용으로 훑지 않도록 Coarse/Fine Search와 Tracking을 함께 썼습니다.',
  tags:['Android','Kotlin','TensorFlow Lite','GPU','XNNPACK'],
- figs:[['FLOW','분석 파이프라인',flow([['영상 입력',''],['전처리','640×640'],['런타임 선택','GPU Delegate 가능?'],['Fallback','CPU + XNNPACK'],['Detection','임팩트 후보'],['Coarse Search','넓게 탐색'],['Fine Search + Tracking','좁혀서 추적']],[2,3],'영상 분석 파이프라인')]],}];
+ figs:[['FLOW','분석 파이프라인',flow([['영상 입력',''],['전처리','640×640'],['런타임 선택','GPU Delegate 가능?'],['Fallback','CPU + XNNPACK'],['Detection','임팩트 후보'],['Coarse Search','넓게 탐색'],['Fine Search + Tracking','좁혀서 추적']],[2,3],'영상 분석 파이프라인')]],},
+{n:'QUERYSENTINEL',t:'느려진 쿼리를 찾고, 고친 결과까지 다시 재어 보여 주는 플랫폼',
+ s:'쿼리가 느려졌다는 알림에서 멈추지 않도록 만든 개인 프로젝트입니다. 기준 측정과 변경 후 재측정으로 성능 회귀를 판정하고, 수정안을 임시 샌드박스 스키마에 적용해 다시 잰 값을 보여 줍니다.',
+ tags:['Java 21','Spring Boot','Spring Data JPA','Flyway','MySQL 8.4','React 19','Docker'],
+ figs:[['FLOW','쿼리 점검에서 수정안 검증까지',flow([['쿼리 등록','파라미터 최대 5세트'],['기준 측정','EXPLAIN · 시간 · 행 수'],['변경 후 재측정','기준과 비교'],['판정','정상 / 경고 / 실패'],['수정안','EXPLAIN 근거'],['샌드박스 검증','임시 스키마에서 재측정']],[3,5],'쿼리 점검 흐름')],
+  ['RULE','판정 기준 (기준 측정 대비 배율)',bars([{l:'경고',v:1.5,t:'1.5배 이상'},{l:'실패',v:3,t:'3배 이상 또는 전체 스캔(ALL)',c:'alt'}],'','판정 기준')]],},
+{n:'COMPUTER CITY',t:'내 컴퓨터에서 돌아가는 프로그램을 3D 도시로 보여 주는 시제품',
+ s:'실행 중인 프로그램을 건물로, 메모리·CPU·네트워크를 실제 값으로 보여 줍니다. 읽기만 하고 127.0.0.1에서만 열리며, 읽지 못하는 값은 가짜 값을 채우지 않고 "못 읽음"으로 표시합니다.',
+ tags:['PHP','TypeScript','React 19','three.js','Vite','Electron','GitHub Actions'],
+ figs:[['FLOW','프로그램이 건물이 되기까지',flow([['프로그램 읽기','윈도우 · 맥 Reader'],['값 정리','못 읽으면 "못 읽음"'],['종류 분류','분류표'],['로컬 API','127.0.0.1 JSON'],['도시 그리기','three.js'],['변화 반영','켜짐 · 꺼짐 · 메모리']],[1,3],'도시 표시 흐름')]],}];
 
 
 /* 작은 다이어그램: 라벨은 '|'로 줄바꿈, bad=[끊긴 화살표 인덱스] */
@@ -308,17 +317,25 @@ const COLS={
 'SWINGFIT':[
  {h:'PROBLEM',items:[['전체 프레임','같은 비용으로 분석하면 추론 비용 증가'],['기기마다 다름','GPU 지원 여부']]},
  {h:'APPROACH',vis:mini(['Coarse|넓게','Fine|좁혀서','Tracking'],[],2),items:[['GPU Delegate','가능하면 GPU, 아니면 CPU + XNNPACK']],cls:'sm'},
- {h:'RESULT',items:[['GPU → CPU 전환 경로','코드에서 확인','ok'],['단계 탐색 + Tracking 구조','코드에서 확인','ok'],['성능 수치','아직 없음','pause']],cls:'sm'}]};
+ {h:'RESULT',items:[['GPU → CPU 전환 경로','코드에서 확인','ok'],['단계 탐색 + Tracking 구조','코드에서 확인','ok'],['성능 수치','아직 없음','pause']],cls:'sm'}],
+'QUERYSENTINEL':[
+ {h:'PROBLEM',items:[['느려졌다까지','기존 도구가 알려 주는 범위'],['원인 · 수정 · 효과','사람이 EXPLAIN을 읽고 직접 시험']],vis:mini(['인덱스|삭제','전체|스캔','알림|없음'],[0,1]),one:'인덱스를 지운 변경 하나가 눈에 띄지 않을 수 있습니다.'},
+ {h:'APPROACH',vis:mini(['기준|측정','재측정','판정'],[],2),items:[['샌드박스 실측','임시 스키마에 적용해 다시 잼'],['사람이 확인','수정안은 자동 적용하지 않음']],cls:'sm'},
+ {h:'RESULT',items:[['판정 3단계','정상 / 경고 / 실패','ok'],['수정안 + 실측','EXPLAIN 근거와 전후 값','ok'],['운영 DB 검증','아직 없음','pause']],cls:'sm'}],
+'COMPUTER CITY':[
+ {h:'PROBLEM',items:[['숫자만 나열','작업 관리자의 표'],['재미 확인','보여 주는 방식을 바꿔 봄']],one:'값을 도시로 바꾸면 재미있는지 확인하려고 만들었습니다.'},
+ {h:'APPROACH',vis:mini(['읽기','분류','도시'],[],2),items:[['읽기 전용','127.0.0.1에서만 열림'],['못 읽음 표시','가짜 값을 채우지 않음']],cls:'sm'},
+ {h:'RESULT',items:[['윈도우 · 맥 Reader','구현','ok'],['꾸미기 8가지 분위기','구현','ok'],['성능 수치','아직 없음','pause']],cls:'sm'}]};
 const pas=n=>`<div class="pas">${COLS[n].map(c=>`<div class="pcol"><h4>${c.h}</h4>${c.vis||''}<ul class="st">${c.items.map(([b,sub,k])=>`<li class="${k||''} ${c.cls||''}"><b>${esc(b)}</b><span>${esc(sub)}</span></li>`).join('')}</ul>${c.one?`<p class="one">${esc(c.one)}</p>`:''}</div>`).join('')}</div>`;
 const SHOTS={
 'pAIr':[['pair/01-entry-env.jpg','입장 환경 점검: 웹캠과 휴대폰 보조 카메라, 귀·손목 사진 확인'],['pair/02-proctor-events.jpg','감독관 콘솔: 탭·창 이탈, 얼굴 없음 같은 이벤트를 시간순으로'],['pair/04-session-result.jpg','회차 결과: 점수 분포와 순위']]};
 const SHOT_NOTE={'pAIr':'※ 증거 사진(이벤트 전후 웹캠·휴대폰 사진) 화면은 응시자의 얼굴과 주변 환경이 담겨 있어 개인정보 보호를 위해 이미지를 제외했습니다.'};
 const gallery=n=>SHOTS[n]?`<div class="fig"><div class="cap">SCREENS · 실제 화면</div><div class="shots">${SHOTS[n].map(([f,c])=>`<figure><a href="shots/${f}" target="_blank" rel="noopener"><img src="shots/${f}" alt="${esc(c)}"></a><figcaption>${esc(c)}</figcaption></figure>`).join('')}</div>${SHOT_NOTE[n]?`<p class="shot-note" style="margin-top:14px;font-size:.88em;opacity:.7">${esc(SHOT_NOTE[n])}</p>`:''}</div>`:'';
-const DEMOS={'pAIr':['pair',470],'SMARTTICKETING':['smart',470],'REAL-TIME CHAT':['chat',470],'MEET-UP':['meet',520],'EMS':['ems',470],'SWINGFIT':['swing',470]};
+const DEMOS={'pAIr':['pair',470],'SMARTTICKETING':['smart',470],'REAL-TIME CHAT':['chat',470],'MEET-UP':['meet',520],'EMS':['ems',470],'SWINGFIT':['swing',470],'QUERYSENTINEL':['qs',560],'COMPUTER CITY':['city',520]};
 let curTab=0;
 addEventListener('message',e=>{if(!e.data||!e.data.demoH)return;const f=[...document.querySelectorAll('.demo iframe')].find(x=>x.contentWindow===e.source);if(f)f.style.height=e.data.demoH+2+'px'});
 const demo=n=>{const[f,h]=DEMOS[n],u=`demos/${f}.html?t=${document.documentElement.dataset.theme}`;return `<div class="fig demo"><div class="cap">TRY IT · 체험하기<a href="${u}" target="_blank" rel="noopener">새 탭에서 열기 ↗</a></div><iframe src="${u}" height="${h}" title="${esc(n)} 체험" loading="lazy"></iframe></div>`};
-const LINKS={"pAIr": [["프로젝트 상세", "https://zuzusnasna.github.io/portfolio/project-pair.html"], ["README", "https://github.com/zuzusnasna/.github/blob/main/profile/README.md"], ["GitHub · Backend", "https://github.com/zuzusnasna/pAIr-back"], ["GitHub · Frontend", "https://github.com/zuzusnasna/pAIr-front"], ["GitHub · Vision", "https://github.com/zuzusnasna/pAIr-vision"], ["설계 문서", "https://github.com/zuzusnasna/pAIr-docs"]], "SMARTTICKETING": [["프로젝트 상세", "https://zuzusnasna.github.io/portfolio/project-smartticketing.html"], ["성능 측정", "https://zuzusnasna.github.io/portfolio/project-smartticketing-performance.html"], ["GitHub", "https://github.com/zuzusnasna/SmartTicketing"], ["발표 자료", "https://github.com/zuzusnasna/SmartTicketing/blob/main/SmartTicketing%20%EB%B0%9C%ED%91%9C.pptx"]], "REAL-TIME CHAT": [["프로젝트 상세", "https://zuzusnasna.github.io/portfolio/project-realtimechat.html"], ["성능 측정", "https://zuzusnasna.github.io/portfolio/project-realtimechat-performance.html"], ["GitHub", "https://github.com/zuzusnasna/RealTimeChat"]], "MEET-UP": [["프로젝트 상세", "https://zuzusnasna.github.io/portfolio/project-meetup.html"], ["GitHub", "https://github.com/zuzusnasna/Meet-Up"]], "EMS": [["프로젝트 상세", "https://zuzusnasna.github.io/portfolio/project-ems.html"], ["GitHub", "https://github.com/zuzusnasna/equipment-management"], ["발표 자료", "https://docs.google.com/presentation/d/1KrGjSpPWXOR8gUXXhFqFXyQUNTyPWBGk/edit?usp=sharing"]], "SWINGFIT": [["프로젝트 상세", "https://zuzusnasna.github.io/portfolio/project-swingfit.html"], ["GitHub", "https://github.com/zuzusnasna/SwingFit"], ["발표 자료", "https://docs.google.com/presentation/d/1Pq6C9Gpwqa5nS4xreTDfaa-qO3nPzDRG/edit?usp=sharing"]]};
+const LINKS={"pAIr": [["프로젝트 상세", "https://zuzusnasna.github.io/portfolio/project-pair.html"], ["README", "https://github.com/zuzusnasna/.github/blob/main/profile/README.md"], ["GitHub · Backend", "https://github.com/zuzusnasna/pAIr-back"], ["GitHub · Frontend", "https://github.com/zuzusnasna/pAIr-front"], ["GitHub · Vision", "https://github.com/zuzusnasna/pAIr-vision"], ["설계 문서", "https://github.com/zuzusnasna/pAIr-docs"]], "SMARTTICKETING": [["프로젝트 상세", "https://zuzusnasna.github.io/portfolio/project-smartticketing.html"], ["성능 측정", "https://zuzusnasna.github.io/portfolio/project-smartticketing-performance.html"], ["GitHub", "https://github.com/zuzusnasna/SmartTicketing"], ["발표 자료", "https://github.com/zuzusnasna/SmartTicketing/blob/main/SmartTicketing%20%EB%B0%9C%ED%91%9C.pptx"]], "REAL-TIME CHAT": [["프로젝트 상세", "https://zuzusnasna.github.io/portfolio/project-realtimechat.html"], ["성능 측정", "https://zuzusnasna.github.io/portfolio/project-realtimechat-performance.html"], ["GitHub", "https://github.com/zuzusnasna/RealTimeChat"]], "MEET-UP": [["프로젝트 상세", "https://zuzusnasna.github.io/portfolio/project-meetup.html"], ["GitHub", "https://github.com/zuzusnasna/Meet-Up"]], "EMS": [["프로젝트 상세", "https://zuzusnasna.github.io/portfolio/project-ems.html"], ["GitHub", "https://github.com/zuzusnasna/equipment-management"], ["발표 자료", "https://docs.google.com/presentation/d/1KrGjSpPWXOR8gUXXhFqFXyQUNTyPWBGk/edit?usp=sharing"]], "QUERYSENTINEL": [["프로젝트 상세", "https://zuzusnasna.github.io/portfolio/project-querysentinel.html"], ["GitHub", "https://github.com/zuzusnasna/QuerySentinel"]], "COMPUTER CITY": [["프로젝트 상세", "https://zuzusnasna.github.io/portfolio/project-city.html"]], "SWINGFIT": [["프로젝트 상세", "https://zuzusnasna.github.io/portfolio/project-swingfit.html"], ["GitHub", "https://github.com/zuzusnasna/SwingFit"], ["발표 자료", "https://docs.google.com/presentation/d/1Pq6C9Gpwqa5nS4xreTDfaa-qO3nPzDRG/edit?usp=sharing"]]};
 const tabs=document.getElementById('tabs'),box=document.getElementById('proj');
 function show(i){
  curTab=i;
